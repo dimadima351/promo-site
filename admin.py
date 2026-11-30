@@ -348,6 +348,24 @@ class AdminApp:
         ttk.Button(btns, text="👁 Показати/Сховати", command=self.toggle_visibility).pack(side='left', padx=2)
         ttk.Button(btns, text="📦 В наявності/Немає", command=self.toggle_stock).pack(side='left', padx=2)
 
+        # === МАСОВІ ДІЇ ===
+        btns2 = ttk.LabelFrame(left, text="Масова дія (для всіх товарів)", padding=6)
+        btns2.pack(fill='x', pady=(0, 5))
+
+        ttk.Label(btns2, text="Показ на сайті:").pack(side='left', padx=(0, 6))
+        ttk.Button(btns2, text="👁 Деактивувати всі",
+                   command=self.deactivate_all_visible).pack(side='left', padx=2)
+        ttk.Button(btns2, text="👁 Активувати всі",
+                   command=self.activate_all_visible).pack(side='left', padx=2)
+
+        ttk.Separator(btns2, orient='vertical').pack(side='left', fill='y', padx=10)
+
+        ttk.Label(btns2, text="Наявність:").pack(side='left', padx=(0, 6))
+        ttk.Button(btns2, text="📦 Всі: немає в наявності",
+                   command=self.deactivate_all_stock).pack(side='left', padx=2)
+        ttk.Button(btns2, text="📦 Всі: в наявності",
+                   command=self.activate_all_stock).pack(side='left', padx=2)
+
         # === ПРАВА (ФОРМА) ===
         right = ttk.LabelFrame(main, text="Форма товару", padding=10)
         right.pack(side='right', fill='y', padx=(15, 0))
@@ -698,6 +716,66 @@ class AdminApp:
                 it['outOfStock'] = not it.get('outOfStock', False)
                 break
         save_data(self.data); self._refresh_table(); self.tree.selection_set(str(item_id))
+
+    # ---------- МАСОВІ ДІЇ ----------
+    def deactivate_all_visible(self):
+        if not self.data['items']:
+            return messagebox.showinfo("Інфо", "Список товарів порожній")
+        if not messagebox.askyesno(
+            "Підтвердження",
+            "Деактивувати показ на сайті для ВСІХ товарів?\n"
+            "Вони всі будуть приховані з сайту."
+        ):
+            return
+        for it in self.data['items']:
+            it['visible'] = False
+        save_data(self.data)
+        self._refresh_table()
+        messagebox.showinfo("Готово", "Усі товари приховано з сайту ✅")
+
+    def activate_all_visible(self):
+        if not self.data['items']:
+            return messagebox.showinfo("Інфо", "Список товарів порожній")
+        if not messagebox.askyesno(
+            "Підтвердження",
+            "Активувати показ на сайті для ВСІХ товарів?\n"
+            "Вони всі будуть показані на сайті."
+        ):
+            return
+        for it in self.data['items']:
+            it['visible'] = True
+        save_data(self.data)
+        self._refresh_table()
+        messagebox.showinfo("Готово", "Усі товари показано на сайті ✅")
+
+    def deactivate_all_stock(self):
+        if not self.data['items']:
+            return messagebox.showinfo("Інфо", "Список товарів порожній")
+        if not messagebox.askyesno(
+            "Підтвердження",
+            "Позначити ВСІ товари як «Немає в наявності»?\n"
+            "На сайті буде позначка про відсутність."
+        ):
+            return
+        for it in self.data['items']:
+            it['outOfStock'] = True
+        save_data(self.data)
+        self._refresh_table()
+        messagebox.showinfo("Готово", "Усі товари позначено як відсутні ✅")
+
+    def activate_all_stock(self):
+        if not self.data['items']:
+            return messagebox.showinfo("Інфо", "Список товарів порожній")
+        if not messagebox.askyesno(
+            "Підтвердження",
+            "Позначити ВСІ товари як «В наявності»?"
+        ):
+            return
+        for it in self.data['items']:
+            it['outOfStock'] = False
+        save_data(self.data)
+        self._refresh_table()
+        messagebox.showinfo("Готово", "Усі товари в наявності ✅")
 
     def save_month(self):
         self.data['month'] = self.month_var.get().strip()
