@@ -366,7 +366,7 @@
       "validUntil": "",
       "isAction": false,
       "isMonthAction": true,
-      "visible": false,
+      "visible": true,
       "outOfStock": false,
       "bestPrice": false
     },
@@ -1801,7 +1801,7 @@
       "validUntil": "",
       "isAction": false,
       "isMonthAction": true,
-      "visible": false,
+      "visible": true,
       "outOfStock": false,
       "bestPrice": false
     },
@@ -4215,7 +4215,7 @@
       "validUntil": "",
       "isAction": false,
       "isMonthAction": true,
-      "visible": false,
+      "visible": true,
       "outOfStock": false,
       "bestPrice": false
     },
@@ -4232,7 +4232,7 @@
       "validUntil": "",
       "isAction": false,
       "isMonthAction": true,
-      "visible": false,
+      "visible": true,
       "outOfStock": false,
       "bestPrice": false
     },
@@ -4249,7 +4249,7 @@
       "validUntil": "",
       "isAction": false,
       "isMonthAction": true,
-      "visible": false,
+      "visible": true,
       "outOfStock": false,
       "bestPrice": false
     },
@@ -4266,7 +4266,7 @@
       "validUntil": "",
       "isAction": false,
       "isMonthAction": true,
-      "visible": false,
+      "visible": true,
       "outOfStock": false,
       "bestPrice": false
     },
@@ -4283,7 +4283,7 @@
       "validUntil": "",
       "isAction": false,
       "isMonthAction": true,
-      "visible": false,
+      "visible": true,
       "outOfStock": false,
       "bestPrice": false
     },
@@ -4300,7 +4300,7 @@
       "validUntil": "",
       "isAction": false,
       "isMonthAction": true,
-      "visible": false,
+      "visible": true,
       "outOfStock": false,
       "bestPrice": false
     },
@@ -4317,7 +4317,7 @@
       "validUntil": "",
       "isAction": false,
       "isMonthAction": true,
-      "visible": false,
+      "visible": true,
       "outOfStock": false,
       "bestPrice": false
     },
@@ -4334,7 +4334,7 @@
       "validUntil": "",
       "isAction": false,
       "isMonthAction": true,
-      "visible": false,
+      "visible": true,
       "outOfStock": false,
       "bestPrice": false
     },
@@ -4351,7 +4351,7 @@
       "validUntil": "",
       "isAction": false,
       "isMonthAction": true,
-      "visible": false,
+      "visible": true,
       "outOfStock": false,
       "bestPrice": false
     },
@@ -4368,7 +4368,7 @@
       "validUntil": "",
       "isAction": false,
       "isMonthAction": true,
-      "visible": false,
+      "visible": true,
       "outOfStock": false,
       "bestPrice": false
     },
@@ -4385,7 +4385,7 @@
       "validUntil": "",
       "isAction": false,
       "isMonthAction": true,
-      "visible": false,
+      "visible": true,
       "outOfStock": false,
       "bestPrice": false
     },
@@ -4402,7 +4402,7 @@
       "validUntil": "",
       "isAction": false,
       "isMonthAction": true,
-      "visible": false,
+      "visible": true,
       "outOfStock": false,
       "bestPrice": false
     },
@@ -4419,7 +4419,7 @@
       "validUntil": "",
       "isAction": false,
       "isMonthAction": true,
-      "visible": false,
+      "visible": true,
       "outOfStock": false,
       "bestPrice": false
     },
