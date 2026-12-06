@@ -970,7 +970,7 @@
       "name": "Чай в асортименті 340мл",
       "manufacturer": "ПАРТНЕР",
       "category": "Кава та чай (кав'ярня)",
-      "price": 20.0,
+      "price": 25.0,
       "oldPrice": null,
       "badge": null,
       "image": "./images/59.jpg",
@@ -979,7 +979,8 @@
       "isAction": false,
       "isMonthAction": false,
       "visible": true,
-      "outOfStock": false
+      "outOfStock": false,
+      "bestPrice": false
     },
     {
       "id": 60,
