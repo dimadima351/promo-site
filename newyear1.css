@@ -4,11 +4,11 @@
    ЯК ДОДАТИ:
    Додайте ОДИН рядок перед </head> у вашому HTML:
 
-       <link rel="stylesheet" href="./newyear.css">
+       <link rel="stylesheet" href="./newyear1.css">
 
    ЯК ВИДАЛИТИ ПІСЛЯ СВЯТ:
    Просто видаліть цей рядок <link> з HTML
-   (або перейменуйте/видаліть файл newyear.css).
+   (або перейменуйте/видаліть файл).
    ============================================================ */
 
 
@@ -58,6 +58,17 @@ body::after {
 @keyframes snowFast {
     from { transform: translateY(0); }
     to   { transform: translateY(200px); }
+}
+
+/* БЕЗ СНІГУ: кав'ярня (меню), відео кави, відео реклами.
+   Атрибут data-phase на <body> виставляє скрипт у switchToPhase() */
+body[data-phase="menu"]::before,
+body[data-phase="menu"]::after,
+body[data-phase="video"]::before,
+body[data-phase="video"]::after,
+body[data-phase="video2"]::before,
+body[data-phase="video2"]::after {
+    display: none !important;
 }
 
 
