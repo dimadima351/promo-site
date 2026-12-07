@@ -1180,7 +1180,7 @@
             <div class="silence-progress">
                 <div class="silence-progress-bar" id="silenceBar"></div>
             </div>
-            <div class="silence-countdown"><span id="silenceSeconds">180</span> секунд</div>
+            <div class="silence-countdown"><span id="silenceSeconds">300</span> секунд</div>
         </div>
     </div>
 
@@ -1209,10 +1209,10 @@
         const PROMO_TOTAL_SLIDES   = PROMO_SEQUENCE.length;
         const MENU_DURATION        = 20000;
 
-        /* ---- ХВИЛИНА МОВЧАННЯ: 08:59 → 09:02 (3 хвилини) ---- */
+        /* ---- ХВИЛИНА МОВЧАННЯ: 08:58 → 09:03 (5 хвилин) ---- */
         const SILENCE_START_HOUR   = 8;
-        const SILENCE_START_MINUTE = 59;
-        const SILENCE_DURATION_MS  = 180000; // 3 хвилини = 180 секунд
+        const SILENCE_START_MINUTE = 58;
+        const SILENCE_DURATION_MS  = 300000; // 5 хвилин = 300 секунд
 
         let currentPhase = null;
         let promoSlideIndex = 0;
@@ -1287,7 +1287,7 @@
         }
 
         /* ============================================================
-           ХВИЛИНА МОВЧАННЯ: 08:59 → 09:02
+           ХВИЛИНА МОВЧАННЯ: 08:58 → 09:03
            ============================================================ */
         function msUntilNextSilenceStart() {
             const now = new Date();
@@ -1358,7 +1358,7 @@
             const k = getKyivParts();
             const nowMin = k.hour * 60 + k.minute;
             const startMin = SILENCE_START_HOUR * 60 + SILENCE_START_MINUTE;
-            const endMin = startMin + 3;
+            const endMin = startMin + Math.round(SILENCE_DURATION_MS / 60000);
 
             if (nowMin >= startMin && nowMin < endMin) {
                 const elapsedMs = (nowMin - startMin) * 60000 + k.second * 1000;
