@@ -7483,6 +7483,57 @@
       "visible": true,
       "outOfStock": false,
       "bestPrice": false
+    },
+    {
+      "id": 443,
+      "name": "Вода Моршинська Газована 1,5л ПЕТ",
+      "manufacturer": "Моршинська",
+      "category": "Бакалія",
+      "price": 29.0,
+      "oldPrice": 39.0,
+      "badge": "-26%",
+      "image": "./images/443.jpg",
+      "link": "#",
+      "validUntil": "26.12.2026",
+      "isAction": false,
+      "isMonthAction": true,
+      "visible": true,
+      "outOfStock": false,
+      "bestPrice": false
+    },
+    {
+      "id": 444,
+      "name": "Вода Моршинська Слабогазована 1,5л ПЕТ",
+      "manufacturer": "Моршинська",
+      "category": "Бакалія",
+      "price": 29.0,
+      "oldPrice": 39.0,
+      "badge": "-26%",
+      "image": "./images/444.jpg",
+      "link": "#",
+      "validUntil": "26.12.2026",
+      "isAction": false,
+      "isMonthAction": true,
+      "visible": true,
+      "outOfStock": false,
+      "bestPrice": false
+    },
+    {
+      "id": 445,
+      "name": "Вода Моршинська Негазована 1,5л ПЕТ",
+      "manufacturer": "Моршинська",
+      "category": "Бакалія",
+      "price": 29.0,
+      "oldPrice": 39.0,
+      "badge": "-26%",
+      "image": "./images/445.jpg",
+      "link": "#",
+      "validUntil": "26.12.2026",
+      "isAction": false,
+      "isMonthAction": true,
+      "visible": true,
+      "outOfStock": false,
+      "bestPrice": false
     }
   ]
 }
