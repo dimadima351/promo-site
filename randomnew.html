@@ -877,6 +877,18 @@
             gap: 3vh;
         }
 
+        /* ДЕНЬ ВІЙНИ — зверху, розмір як у silence-title */
+        .silence-day {
+            font-size: clamp(22px, 4.8vh, 62px);
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: #f5ebe0;
+            line-height: 1.25;
+            text-shadow: 0 4px 24px rgba(0, 0, 0, 0.8);
+            padding-left: 0.18em;
+        }
+
         .silence-badge {
             font-family: 'Playfair Display', serif;
             font-size: clamp(160px, 38vh, 480px);
@@ -1062,6 +1074,7 @@
 
             .silence-badge { font-size: 90px; }
             .silence-title { font-size: 20px; letter-spacing: 0.12em; }
+            .silence-day { font-size: 20px; letter-spacing: 0.12em; }
             .silence-subtitle { font-size: 12px; letter-spacing: 0.15em; }
 
             /* MEGA — мобільний: вертикально */
@@ -1174,6 +1187,7 @@
     <!-- ОВЕРЛЕЙ: ХВИЛИНА МОВЧАННЯ -->
     <div class="silence-overlay" id="silenceOverlay">
         <div class="silence-inner">
+            <div class="silence-day" id="silenceDay">1-й день війни</div>
             <div class="silence-badge">09:00</div>
             <div class="silence-title">Національна хвилина мовчання</div>
             <div class="silence-subtitle">Схилімо голови у скорботі</div>
@@ -1263,6 +1277,14 @@
             return Math.round((asUTC - date.getTime()) / 3600000);
         }
 
+        /* ---- ДЕНЬ ВІЙНИ: 24.02.2022 = 1-й день ---- */
+        function getWarDay() {
+            const k = getKyivParts();
+            const today = Date.UTC(k.year, k.month - 1, k.day);
+            const start = Date.UTC(2022, 1, 24);
+            return Math.floor((today - start) / 86400000) + 1;
+        }
+
         /* Годинник — тільки ГГ:ХХ, оновлюється при зміні хвилини */
         let lastClockStr = '';
 
@@ -1321,6 +1343,9 @@
 
             const secondsEl = document.getElementById('silenceSeconds');
             const barEl = document.getElementById('silenceBar');
+            const dayEl = document.getElementById('silenceDay');
+
+            if (dayEl) dayEl.textContent = getWarDay() + '-й день війни';
 
             let remaining = Math.ceil(durationMs / 1000);
             if (secondsEl) secondsEl.textContent = Math.max(0, remaining);
