@@ -857,7 +857,7 @@
       "name": "Кава Американо 175мл",
       "manufacturer": "ПАРТНЕР",
       "category": "Кава та чай (кав'ярня)",
-      "price": 24.0,
+      "price": 25.0,
       "oldPrice": null,
       "badge": null,
       "image": "./images/52.jpg",
@@ -866,14 +866,15 @@
       "isAction": false,
       "isMonthAction": false,
       "visible": true,
-      "outOfStock": false
+      "outOfStock": false,
+      "bestPrice": false
     },
     {
       "id": 53,
       "name": "Кава Американо з молоком 175мл",
       "manufacturer": "ПАРТНЕР",
       "category": "Кава та чай (кав'ярня)",
-      "price": 32.0,
+      "price": 35.0,
       "oldPrice": null,
       "badge": null,
       "image": "./images/53.jpg",
@@ -882,7 +883,8 @@
       "isAction": false,
       "isMonthAction": false,
       "visible": true,
-      "outOfStock": false
+      "outOfStock": false,
+      "bestPrice": false
     },
     {
       "id": 54,
@@ -906,7 +908,7 @@
       "name": "Кава Еспрессо 110мл",
       "manufacturer": "ПАРТНЕР",
       "category": "Кава та чай (кав'ярня)",
-      "price": 24.0,
+      "price": 25.0,
       "oldPrice": null,
       "badge": null,
       "image": "./images/55.jpg",
@@ -915,14 +917,15 @@
       "isAction": false,
       "isMonthAction": false,
       "visible": true,
-      "outOfStock": false
+      "outOfStock": false,
+      "bestPrice": false
     },
     {
       "id": 56,
       "name": "Кава Еспрессо з молоком 110мл",
       "manufacturer": "ПАРТНЕР",
       "category": "Кава та чай (кав'ярня)",
-      "price": 32.0,
+      "price": 35.0,
       "oldPrice": null,
       "badge": null,
       "image": "./images/56.jpg",
@@ -931,7 +934,8 @@
       "isAction": false,
       "isMonthAction": false,
       "visible": true,
-      "outOfStock": false
+      "outOfStock": false,
+      "bestPrice": false
     },
     {
       "id": 57,
@@ -947,14 +951,15 @@
       "isAction": false,
       "isMonthAction": false,
       "visible": true,
-      "outOfStock": false
+      "outOfStock": false,
+      "bestPrice": false
     },
     {
       "id": 58,
       "name": "Кава Латте XL 340мл",
       "manufacturer": "ПАРТНЕР",
       "category": "Кава та чай (кав'ярня)",
-      "price": 47.0,
+      "price": 50.0,
       "oldPrice": null,
       "badge": null,
       "image": "./images/58.jpg",
@@ -963,7 +968,8 @@
       "isAction": false,
       "isMonthAction": false,
       "visible": true,
-      "outOfStock": false
+      "outOfStock": false,
+      "bestPrice": false
     },
     {
       "id": 59,
@@ -7616,6 +7622,23 @@
       "validUntil": "",
       "isAction": false,
       "isMonthAction": true,
+      "visible": true,
+      "outOfStock": false,
+      "bestPrice": false
+    },
+    {
+      "id": 451,
+      "name": "Гарячий Шоколад 340мл",
+      "manufacturer": "ПАРТНЕР",
+      "category": "Кава та чай (кав'ярня)",
+      "price": 45.0,
+      "oldPrice": null,
+      "badge": null,
+      "image": "./images/451.jpg",
+      "link": "#",
+      "validUntil": "",
+      "isAction": false,
+      "isMonthAction": false,
       "visible": true,
       "outOfStock": false,
       "bestPrice": false
