@@ -8,6 +8,58 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
 
+    <!-- Відстеження таймерів/слухачів, щоб безпечно підміняти вміст без перезавантаження -->
+    <script>
+    (function () {
+        if (window.__tracker) return;
+        window.__tracker = true;
+
+        const timeouts = new Set();
+        const intervals = new Set();
+        const listeners = [];
+
+        const oST = window.setTimeout.bind(window);
+        const oSI = window.setInterval.bind(window);
+        const oCT = window.clearTimeout.bind(window);
+        const oCI = window.clearInterval.bind(window);
+
+        window.setTimeout = function (fn, ms, ...args) {
+            const id = oST(function () {
+                timeouts.delete(id);
+                if (typeof fn === 'function') fn(...args);
+            }, ms);
+            timeouts.add(id);
+            return id;
+        };
+        window.setInterval = function (fn, ms, ...args) {
+            const id = oSI(function () {
+                if (typeof fn === 'function') fn(...args);
+            }, ms);
+            intervals.add(id);
+            return id;
+        };
+
+        [window, document].forEach(function (t) {
+            const orig = t.addEventListener.bind(t);
+            t.addEventListener = function (type, fn, opts) {
+                listeners.push([t, type, fn, opts]);
+                return orig(type, fn, opts);
+            };
+        });
+
+        window.__killAll = function () {
+            timeouts.forEach(oCT);
+            intervals.forEach(oCI);
+            timeouts.clear();
+            intervals.clear();
+            listeners.forEach(function (l) {
+                try { l[0].removeEventListener(l[1], l[2], l[3]); } catch (e) {}
+            });
+            listeners.length = 0;
+        };
+    })();
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
@@ -1260,6 +1312,8 @@
     (function () {
         'use strict';
 
+        const MY_GEN = window.__gen = (window.__gen || 0) + 1;   // номер версії скрипта
+
         /* ============================================================
            КОНСТАНТИ
            ============================================================ */
@@ -1291,6 +1345,7 @@
         const UPDATE_BANNER_MS      = 60000;   // напис про оновлення висить 1 хвилину
         const UPDATE_MAX_WAIT_MS    = 300000;  // максимум чекати "зручного моменту" 5 хвилин
         const UPDATE_FLAG_KEY       = 'randomnew_updated_at';
+        const UPDATE_SOUND_MS       = 10000;   // звук після автооновлення грає 10 секунд
 
         let currentPhase = null;
         let promoSlideIndex = 0;
@@ -1315,6 +1370,7 @@
         let updateBaseline = null;   // підпис поточної версії файлу
         let pendingReload  = false;  // знайдено нову версію, чекаємо зручного моменту
         let pendingSince   = 0;
+        let swapping       = false;  // іде підміна вмісту
 
         /* ============================================================
            ЧАСОВІ ПОЯСИ / DST / ГОДИННИК
@@ -1668,7 +1724,7 @@
         }
 
         /* ============================================================
-           АВТООНОВЛЕННЯ СТОРІНКИ (randomnew.html)
+           АВТООНОВЛЕННЯ СТОРІНКИ (randomnew.html) БЕЗ ПЕРЕЗАВАНТАЖЕННЯ
            ============================================================ */
         function isSilenceActive() {
             const o = document.getElementById('silenceOverlay');
@@ -1703,12 +1759,50 @@
             }
         }
 
-        function applyReload() {
-            try { localStorage.setItem(UPDATE_FLAG_KEY, String(Date.now())); } catch (e) {}
-            location.reload();
+        /* Підміна вмісту сторінки БЕЗ перезавантаження (повноекранний режим не збивається) */
+        async function applyReload() {
+            if (swapping) return;
+            swapping = true;
+            try {
+                const r = await fetch(noCache(location.pathname), { cache: 'no-store' });
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                const html = await r.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+
+                // прапорець для напису і звуку після оновлення
+                try { localStorage.setItem(UPDATE_FLAG_KEY, String(Date.now())); } catch (e) {}
+
+                // зупиняємо всі таймери і слухачі старої версії
+                if (window.__killAll) window.__killAll();
+
+                // стилі: замінюємо всі <style>
+                document.head.querySelectorAll('style').forEach(n => n.remove());
+                doc.head.querySelectorAll('style').forEach(n => {
+                    const s = document.createElement('style');
+                    s.textContent = n.textContent;
+                    document.head.appendChild(s);
+                });
+
+                // розмітка
+                const scripts = Array.from(doc.body.querySelectorAll('script'));
+                scripts.forEach(s => s.remove());
+                document.body.removeAttribute('data-phase');
+                document.body.innerHTML = doc.body.innerHTML;
+
+                // запуск нової версії скрипта
+                scripts.forEach(s => {
+                    const n = document.createElement('script');
+                    n.textContent = s.textContent;
+                    document.body.appendChild(n);
+                });
+            } catch (e) {
+                // запасний варіант: звичайне перезавантаження
+                try { localStorage.setItem(UPDATE_FLAG_KEY, String(Date.now())); } catch (e2) {}
+                location.reload();
+            }
         }
 
-        /* Перезавантажує, якщо є оновлення і зараз не хвилина мовчання */
+        /* Оновлює, якщо є нова версія і зараз не хвилина мовчання */
         function tryReloadIfPending(force) {
             if (!pendingReload) return false;
             if (isSilenceActive()) return false;
@@ -1720,6 +1814,7 @@
         }
 
         async function checkForUpdate() {
+            if (MY_GEN !== window.__gen) return;
             // Якщо вже знайшли оновлення — просто чекаємо момент (або спрацює таймаут)
             if (pendingReload) {
                 tryReloadIfPending(false);
@@ -1728,6 +1823,7 @@
             if (!navigator.onLine) return;
             try {
                 const sig = await fetchPageSignature();
+                if (MY_GEN !== window.__gen) return;
                 if (updateBaseline === null) {
                     updateBaseline = sig;
                     return;
@@ -1745,16 +1841,100 @@
             }
         }
 
-        /* Показ великого напису 1 хв після автооновлення */
+        /* Весела мелодія (генерується в браузері, без файлів) */
+        function playUpdateSound(durationMs) {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                const ctx = new AC();
+
+                // Якщо браузер блокує автозвук — спробуємо відновити
+                if (ctx.state === 'suspended') {
+                    ctx.resume().catch(() => {});
+                    const retry = () => { ctx.resume().catch(() => {}); };
+                    document.addEventListener('click', retry, { once: true });
+                    document.addEventListener('touchstart', retry, { once: true });
+                }
+
+                const dur = Math.max(1, durationMs / 1000);
+                const t0 = ctx.currentTime + 0.05;
+
+                // Загальна гучність із плавним затуханням в кінці
+                const master = ctx.createGain();
+                master.gain.setValueAtTime(0.0001, t0);
+                master.gain.linearRampToValueAtTime(0.35, t0 + 0.2);
+                master.gain.setValueAtTime(0.35, t0 + Math.max(0.3, dur - 1.2));
+                master.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+                master.connect(ctx.destination);
+
+                // Мелодія (Гц): веселий мотив
+                const C5 = 523.25, D5 = 587.33, E5 = 659.25, G5 = 783.99,
+                      A5 = 880.00, C6 = 1046.50, G4 = 392.00, E4 = 329.63;
+                const melody = [
+                    C5, E5, G5, C6, G5, E5, G5, C6,
+                    A5, G5, E5, D5, E5, G5, C6, C6,
+                    D5, G5, A5, C6, A5, G5, E5, G4,
+                    E4, G4, C5, E5, G5, E5, C5, C5
+                ];
+                const step = 0.25; // секунд на ноту
+
+                let t = t0;
+                let i = 0;
+                while (t < t0 + dur) {
+                    const f = melody[i % melody.length];
+
+                    const osc = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, t);
+                    g.gain.setValueAtTime(0.0001, t);
+                    g.gain.linearRampToValueAtTime(0.9, t + 0.02);
+                    g.gain.exponentialRampToValueAtTime(0.0001, t + step * 0.95);
+                    osc.connect(g);
+                    g.connect(master);
+                    osc.start(t);
+                    osc.stop(t + step);
+
+                    // Низька нота кожні 4 ноти — ритм
+                    if (i % 4 === 0) {
+                        const bo = ctx.createOscillator();
+                        const bg = ctx.createGain();
+                        bo.type = 'sine';
+                        bo.frequency.setValueAtTime(f / 2, t);
+                        bg.gain.setValueAtTime(0.0001, t);
+                        bg.gain.linearRampToValueAtTime(0.7, t + 0.02);
+                        bg.gain.exponentialRampToValueAtTime(0.0001, t + step * 3.6);
+                        bo.connect(bg);
+                        bg.connect(master);
+                        bo.start(t);
+                        bo.stop(t + step * 4);
+                    }
+
+                    t += step;
+                    i++;
+                }
+
+                setTimeout(() => { try { ctx.close(); } catch (e) {} }, durationMs + 1500);
+            } catch (e) {}
+        }
+
+        /* Показ великого напису 1 хв після автооновлення + звук 10 сек */
         function showUpdateBannerIfNeeded() {
             try {
                 const ts = parseInt(localStorage.getItem(UPDATE_FLAG_KEY) || '0', 10);
                 if (!ts) return;
-                const left = UPDATE_BANNER_MS - (Date.now() - ts);
+                const elapsed = Date.now() - ts;
+                const left = UPDATE_BANNER_MS - elapsed;
                 const banner = document.getElementById('updateBanner');
                 if (left > 0 && banner) {
                     banner.classList.add('active');
                     setTimeout(() => banner.classList.remove('active'), left);
+
+                    // Звук — тільки перші 10 секунд після оновлення і не під час хвилини мовчання
+                    const soundLeft = UPDATE_SOUND_MS - elapsed;
+                    if (soundLeft > 1000 && !isSilenceActive()) {
+                        playUpdateSound(soundLeft);
+                    }
                 } else {
                     localStorage.removeItem(UPDATE_FLAG_KEY);
                 }
@@ -2259,6 +2439,11 @@
         document.getElementById('promoDates').textContent =
             'Акційна пропозиція діє ' + formatDates();
 
+        if (document.fullscreenElement) {
+            const h = document.getElementById('fullscreenHint');
+            if (h) h.classList.add('hidden');
+        }
+
         tickClock();
         initSilence();
         initAutoUpdate();   // автооновлення + напис про оновлення
@@ -2267,6 +2452,8 @@
         fetch(noCache('./data/promotions.json'))
             .then(r => r.ok ? r.json() : Promise.reject('HTTP ' + r.status))
             .then(data => {
+                if (MY_GEN !== window.__gen) return;
+
                 const raw = (data.items || []).filter(it => {
                     if (it.visible === false) return false;
                     if (it.outOfStock === true) return false;
@@ -2292,6 +2479,7 @@
                 }
             })
             .catch(err => {
+                if (MY_GEN !== window.__gen) return;
                 console.error('Помилка завантаження:', err);
                 dataLoaded = true;
                 dataError = true;
