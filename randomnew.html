@@ -1,3 +1,6 @@
+Ось повний код.
+
+```html
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -1391,6 +1394,73 @@
         let coffeeAudio = null;
 
         /* ============================================================
+           ДОДАНО: ПЕРЕДЗАВАНТАЖЕННЯ КАРТИНОК НАСТУПНОГО СЛАЙДА
+           ============================================================ */
+        const imgUrlMap = new Map();     // id товару -> адреса картинки, яку вже вантажимо
+        const preparedSlides = {};       // номер слайда -> заздалегідь вибрані товари
+        const preloadHold = [];          // тримаємо посилання, щоб браузер не викинув картинки
+
+        function preloadImage(item) {
+            if (!item || !item.image) return Promise.resolve();
+            const url = noCache(item.image);
+            imgUrlMap.set(item.id, url);
+            return new Promise(resolve => {
+                const img = new Image();
+                preloadHold.push(img);
+                if (preloadHold.length > 40) preloadHold.shift();
+                img.onload = () => {
+                    if (img.decode) img.decode().then(resolve, resolve);
+                    else resolve();
+                };
+                img.onerror = () => resolve();
+                img.src = url;
+            });
+        }
+
+        // Адреса картинки: та, що вже завантажена, або нова, якщо не передзавантажували
+        function imgFor(item) {
+            return imgUrlMap.get(item.id) || noCache(item.image);
+        }
+
+        // Вибір товарів для слайда за його типом
+        function pickForMode(mode) {
+            let items = [];
+            if (mode === 'single') {
+                const it = pickSingleForPromo(); if (it) items = [it];
+            } else if (mode === 'double') {
+                items = pickSameCategory2();
+            } else if (mode === 'grid') {
+                items = pickSameCategory4();
+            } else if (mode === 'pair') {
+                items = pickPairSameNameOrManufacturer();
+            } else if (mode === 'singleBest') {
+                const it = pickSingleBest() || pickSingleForPromo();
+                if (it) items = [it];
+            } else if (mode === 'doubleRandom') {
+                items = pickRandom2();
+            } else if (mode === 'mega') {
+                const it = pickMegaItem(); if (it) items = [it];
+            }
+            return items || [];
+        }
+
+        // Заздалегідь вибрати товари слайда і почати вантажити їхні картинки
+        function prepareSlide(index) {
+            if (index >= PROMO_TOTAL_SLIDES) return;
+            if (!dataLoaded || dataError) return;
+            if (preparedSlides[index]) return;
+            const items = pickForMode(PROMO_SEQUENCE[index]);
+            if (!items.length) return;
+            items.forEach(it => preloadImage(it));
+            preparedSlides[index] = items;
+        }
+
+        // Передзавантажити картинки меню кави
+        function preloadMenuImages() {
+            coffeeItems.forEach(it => preloadImage(it));
+        }
+
+        /* ============================================================
            ЧАСОВІ ПОЯСИ / DST / ГОДИННИК
            ============================================================ */
         function getKyivParts(date) {
@@ -2049,6 +2119,13 @@
                 stopCoffeeAudio();
             }
 
+            // ДОДАНО: передзавантаження картинок
+            if (phase === PHASE_VIDEO) {
+                preloadMenuImages();      // під час відео кави вантажимо картинки меню
+            } else if (phase === PHASE_VIDEO2) {
+                prepareSlide(0);          // під час site.mp4 готуємо 1-й слайд нового циклу
+            }
+
             document.querySelectorAll('.phase').forEach(p => p.classList.remove('active'));
             currentPhase = phase;
 
@@ -2110,32 +2187,26 @@
                 return;
             }
 
+            // беремо заздалегідь підготовлені товари (картинки вже завантажені)
+            let items = preparedSlides[index];
+            delete preparedSlides[index];
+            if (!items) {
+                items = pickForMode(mode);
+                items.forEach(it => preloadImage(it));
+            }
+
             let html = '';
 
-            if (mode === 'single') {
-                const item = pickSingleForPromo();
-                if (item) html = renderSingle(item);
-            } else if (mode === 'double') {
-                const items = pickSameCategory2();
-                if (items.length) html = renderDouble(items);
-            } else if (mode === 'grid') {
-                const items = pickSameCategory4();
-                if (items.length) html = renderGrid(items);
-            } else if (mode === 'pair') {
-                const items = pickPairSameNameOrManufacturer();
-                if (items.length) html = renderDouble(items);
-            } else if (mode === 'singleBest') {
-                const item = pickSingleBest();
-                if (item) html = renderSingle(item);
-                else {
-                    const fb = pickSingleForPromo();
-                    if (fb) html = renderSingle(fb);
+            if (items.length) {
+                if (mode === 'single' || mode === 'singleBest') {
+                    html = renderSingle(items[0]);
+                } else if (mode === 'double' || mode === 'pair' || mode === 'doubleRandom') {
+                    html = renderDouble(items);
+                } else if (mode === 'grid') {
+                    html = renderGrid(items);
+                } else if (mode === 'mega') {
+                    html = renderMega(items[0]);
                 }
-            } else if (mode === 'doubleRandom') {
-                const items = pickRandom2();
-                if (items.length) html = renderDouble(items);
-            } else if (mode === 'mega') {
-                html = renderMega();
             }
 
             container.innerHTML = html;
@@ -2152,12 +2223,15 @@
             }
 
             scheduleBounce();
+
+            // ДОДАНО: одразу готуємо наступний слайд
+            prepareSlide(index + 1);
         }
 
         function renderSingle(item) {
             const { int, cents } = priceParts(item.price);
             const oldPrice = item.oldPrice ? Math.round(Number(item.oldPrice)) : '';
-            const imgSrc = noCache(item.image);
+            const imgSrc = imgFor(item);
             return `
                 <div class="mode-single">
                     <div class="img-wrap">
@@ -2187,7 +2261,7 @@
             return `<div class="mode-double">${items.map(item => {
                 const { int, cents } = priceParts(item.price);
                 const oldPrice = item.oldPrice ? Math.round(Number(item.oldPrice)) : '';
-                const imgSrc = noCache(item.image);
+                const imgSrc = imgFor(item);
                 return `
                     <div class="double-card">
                         <div class="img-wrap">
@@ -2218,7 +2292,7 @@
             return `<div class="mode-grid">${items.map(item => {
                 const { int, cents } = priceParts(item.price);
                 const oldPrice = item.oldPrice ? Math.round(Number(item.oldPrice)) : '';
-                const imgSrc = noCache(item.image);
+                const imgSrc = imgFor(item);
                 return `
                     <div class="grid-card">
                         <div class="img-wrap">
@@ -2248,14 +2322,13 @@
         /* ============================================================
            MEGA СЛАЙД
            ============================================================ */
-        function renderMega() {
-            const item = pickMegaItem();
+        function renderMega(item) {
             if (!item) return '<p class="random-loading">Немає товарів</p>';
 
             const { int, cents } = priceParts(item.price);
             const oldPriceNum = item.oldPrice ? Number(item.oldPrice) : 0;
             const newPriceNum = Number(item.price || 0);
-            const imgSrc = noCache(item.image);
+            const imgSrc = imgFor(item);
 
             let discountPercent = 0;
             if (item.discount != null && item.discount !== '') {
@@ -2370,7 +2443,7 @@
             coffeeItems.forEach(item => {
                 const priceInt = Math.floor(item.price);
                 const priceStr = item.price % 1 === 0 ? priceInt : item.price;
-                const imgSrc = noCache(item.image);
+                const imgSrc = imgFor(item);
 
                 const cardHTML = `
                     <div class="menu-card">
@@ -2563,3 +2636,4 @@
     </script>
 </body>
 </html>
+```
