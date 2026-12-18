@@ -626,11 +626,18 @@
             53%       { transform: scale(1.1) rotate(-0.5deg); }
             55%, 100% { transform: scale(1) rotate(0deg); }
         }
+        /* ТОНКА біла обводка на великих цифрах акційної ціни */
         .mega-price-int {
             font-size: clamp(120px, min(18vw, 38vh), 800px);
             font-weight: 900;
             letter-spacing: -0.055em;
+            -webkit-text-stroke: clamp(2px, 0.3vh, 4px) #ffffff;
+            paint-order: stroke fill;
             text-shadow:
+                -2px -2px 0 #fff,  2px -2px 0 #fff,
+                -2px  2px 0 #fff,  2px  2px 0 #fff,
+                 0   -2px 0 #fff,  0    2px 0 #fff,
+                -2px  0   0 #fff,  2px  0   0 #fff,
                 0 4px 14px rgba(200, 0, 0, 0.6),
                 0 0 50px rgba(255, 240, 200, 0.65),
                 0 0 20px rgba(255, 20, 10, 0.4);
@@ -642,21 +649,21 @@
             padding-top: clamp(8px, 1.6vh, 26px);
             padding-left: 0.4vw;
         }
-        /* біла обводка на «00» */
+        /* ТОНКА біла обводка на «00» */
         .mega-price-cents {
             font-size: clamp(52px, min(7vw, 15vh), 300px);
             font-weight: 800;
             line-height: 1;
-            -webkit-text-stroke: clamp(4px, 0.7vh, 9px) #ffffff;
+            -webkit-text-stroke: clamp(2px, 0.3vh, 4px) #ffffff;
             paint-order: stroke fill;
             text-shadow:
-                -3px -3px 0 #fff,  3px -3px 0 #fff,
-                -3px  3px 0 #fff,  3px  3px 0 #fff,
-                 0   -4px 0 #fff,  0    4px 0 #fff,
-                -4px  0   0 #fff,  4px  0   0 #fff,
+                -2px -2px 0 #fff,  2px -2px 0 #fff,
+                -2px  2px 0 #fff,  2px  2px 0 #fff,
+                 0   -2px 0 #fff,  0    2px 0 #fff,
+                -2px  0   0 #fff,  2px  0   0 #fff,
                 0 3px 10px rgba(200, 0, 0, 0.55);
         }
-        /* біла обводка на «грн/шт» */
+        /* ТОНКА біла обводка на «грн/шт» */
         .mega-price-unit {
             font-size: clamp(12px, 1.9vh, 22px);
             font-weight: 800;
@@ -664,13 +671,13 @@
             margin-top: 0.6vh;
             letter-spacing: 0.08em;
             text-transform: uppercase;
-            -webkit-text-stroke: clamp(2px, 0.35vh, 4px) #ffffff;
+            -webkit-text-stroke: clamp(1px, 0.2vh, 2px) #ffffff;
             paint-order: stroke fill;
             text-shadow:
-                -1.5px -1.5px 0 #fff,  1.5px -1.5px 0 #fff,
-                -1.5px  1.5px 0 #fff,  1.5px  1.5px 0 #fff,
-                 0 -2px 0 #fff,  0 2px 0 #fff,
-                -2px  0 0 #fff,  2px 0 0 #fff;
+                -1px -1px 0 #fff,  1px -1px 0 #fff,
+                -1px  1px 0 #fff,  1px  1px 0 #fff,
+                 0 -1px 0 #fff,  0 1px 0 #fff,
+                -1px  0 0 #fff,  1px 0 0 #fff;
         }
 
         @keyframes megaFadeUp {
@@ -1005,7 +1012,7 @@
         .net-status.offline { color: #ff3b30; }
 
         /* ============================================================
-           НОВЕ: ВЕЛИКИЙ НАПИС «ВМІСТ ОНОВЛЕНО АВТОМАТИЧНО» (1 хвилина)
+           ВЕЛИКИЙ НАПИС «ВМІСТ ОНОВЛЕНО АВТОМАТИЧНО» (1 хвилина)
            ============================================================ */
         .update-banner {
             position: fixed;
@@ -1182,7 +1189,7 @@
     <!-- ІНДИКАТОР ІНТЕРНЕТУ -->
     <div class="net-status online" id="netStatus">Інтернет з'єднання стабільне</div>
 
-    <!-- НОВЕ: НАПИС ПРО АВТООНОВЛЕННЯ (показується 1 хв після оновлення) -->
+    <!-- НАПИС ПРО АВТООНОВЛЕННЯ (показується 1 хв після оновлення) -->
     <div class="update-banner" id="updateBanner">Вміст оновлено автоматично</div>
 
     <!-- ФАЗА 1: ПРОМО -->
@@ -1279,7 +1286,7 @@
         const SILENCE_START_MINUTE = 58;
         const SILENCE_DURATION_MS  = 300000; // 5 хвилин = 300 секунд
 
-        /* ---- НОВЕ: АВТООНОВЛЕННЯ СТОРІНКИ ---- */
+        /* ---- АВТООНОВЛЕННЯ СТОРІНКИ ---- */
         const UPDATE_CHECK_INTERVAL = 60000;   // перевірка раз на 1 хвилину
         const UPDATE_BANNER_MS      = 60000;   // напис про оновлення висить 1 хвилину
         const UPDATE_MAX_WAIT_MS    = 300000;  // максимум чекати "зручного моменту" 5 хвилин
@@ -1304,7 +1311,7 @@
         let bounceTimer1 = null;
         let bounceTimer2 = null;
 
-        /* НОВЕ: стан автооновлення */
+        /* стан автооновлення */
         let updateBaseline = null;   // підпис поточної версії файлу
         let pendingReload  = false;  // знайдено нову версію, чекаємо зручного моменту
         let pendingSince   = 0;
@@ -1661,7 +1668,7 @@
         }
 
         /* ============================================================
-           НОВЕ: АВТООНОВЛЕННЯ СТОРІНКИ (randomnew.html)
+           АВТООНОВЛЕННЯ СТОРІНКИ (randomnew.html)
            ============================================================ */
         function isSilenceActive() {
             const o = document.getElementById('silenceOverlay');
@@ -1796,7 +1803,7 @@
             document.body.setAttribute('data-phase', phase);
 
             if (phase === PHASE_PROMO) {
-                // НОВЕ: на початку нового циклу застосовуємо оновлення, якщо воно є
+                // на початку нового циклу застосовуємо оновлення, якщо воно є
                 if (pendingReload && tryReloadIfPending(true)) return;
 
                 document.getElementById('phasePromo').classList.add('active');
@@ -2254,7 +2261,7 @@
 
         tickClock();
         initSilence();
-        initAutoUpdate();   // НОВЕ: автооновлення + напис про оновлення
+        initAutoUpdate();   // автооновлення + напис про оновлення
         switchToPhase(PHASE_PROMO);
 
         fetch(noCache('./data/promotions.json'))
