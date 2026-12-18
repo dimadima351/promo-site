@@ -7114,7 +7114,7 @@
       "isMonthAction": true,
       "visible": true,
       "outOfStock": false,
-      "bestPrice": false
+      "bestPrice": true
     },
     {
       "id": 421,
