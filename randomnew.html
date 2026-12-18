@@ -1347,6 +1347,21 @@
         const UPDATE_FLAG_KEY       = 'randomnew_updated_at';
         const UPDATE_SOUND_MS       = 10000;   // звук після автооновлення грає 10 секунд
 
+        /* ============================================================
+           ДОДАНО: ОЗВУЧКА КАВИ (аудіо на відео-кава + меню-кава за графіком)
+           ============================================================ */
+        const COFFEE_AUDIO_SRC = './каваозвучка.mp3';   // файл у папці проєкту
+
+        // Часові вікна (за київським часом): [година початку, хвилина початку, година кінця, хвилина кінця]
+        const COFFEE_AUDIO_WINDOWS = [
+            [8, 0,  8, 30],
+            [10, 0, 11, 0],
+            [13, 0, 13, 30],
+            [15, 0, 15, 30],
+            [18, 0, 18, 30],
+            [21, 0, 21, 30]
+        ];
+
         let currentPhase = null;
         let promoSlideIndex = 0;
 
@@ -1371,6 +1386,9 @@
         let pendingReload  = false;  // знайдено нову версію, чекаємо зручного моменту
         let pendingSince   = 0;
         let swapping       = false;  // іде підміна вмісту
+
+        /* ДОДАНО: стан аудіо озвучки кави */
+        let coffeeAudio = null;
 
         /* ============================================================
            ЧАСОВІ ПОЯСИ / DST / ГОДИННИК
@@ -1434,6 +1452,50 @@
         }
 
         /* ============================================================
+           ДОДАНО: КЕРУВАННЯ АУДІО ОЗВУЧКИ КАВИ
+           ============================================================ */
+        function isCoffeeAudioTime() {
+            const k = getKyivParts();
+            const nowMin = k.hour * 60 + k.minute;
+            for (const w of COFFEE_AUDIO_WINDOWS) {
+                const startMin = w[0] * 60 + w[1];
+                const endMin   = w[2] * 60 + w[3];
+                if (nowMin >= startMin && nowMin < endMin) return true;
+            }
+            return false;
+        }
+
+        function stopCoffeeAudio() {
+            if (coffeeAudio) {
+                try { coffeeAudio.pause(); coffeeAudio.currentTime = 0; } catch (e) {}
+            }
+        }
+
+        function startCoffeeAudio() {
+            // поза графіком — не граємо
+            if (!isCoffeeAudioTime()) return;
+            // під час хвилини мовчання — не граємо
+            const so = document.getElementById('silenceOverlay');
+            if (so && so.classList.contains('active')) return;
+
+            try {
+                // зупиняємо аудіо від попередньої версії скрипта (після автооновлення)
+                if (window.__coffeeAudio && window.__coffeeAudio !== coffeeAudio) {
+                    try { window.__coffeeAudio.pause(); } catch (e) {}
+                }
+                if (!coffeeAudio) {
+                    coffeeAudio = new Audio(encodeURI(COFFEE_AUDIO_SRC));
+                    coffeeAudio.preload = 'auto';
+                    coffeeAudio.loop = false;
+                    window.__coffeeAudio = coffeeAudio;
+                }
+                coffeeAudio.currentTime = 0;
+                const p = coffeeAudio.play();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
+            } catch (e) {}
+        }
+
+        /* ============================================================
            ХВИЛИНА МОВЧАННЯ: 08:58 → 09:03
            ============================================================ */
         function msUntilNextSilenceStart() {
@@ -1465,6 +1527,9 @@
         function showSilence(durationMs) {
             const overlay = document.getElementById('silenceOverlay');
             if (!overlay) return;
+
+            // ДОДАНО: під час хвилини мовчання озвучка кави не грає
+            stopCoffeeAudio();
 
             const secondsEl = document.getElementById('silenceSeconds');
             const barEl = document.getElementById('silenceBar');
@@ -1975,6 +2040,14 @@
             }
 
             clearPhaseTimers();
+
+            // ДОДАНО: озвучка кави — старт на відео кави (якщо час за графіком),
+            // продовжується на меню кави, зупиняється на всіх інших фазах
+            if (phase === PHASE_VIDEO) {
+                startCoffeeAudio();
+            } else if (phase !== PHASE_MENU) {
+                stopCoffeeAudio();
+            }
 
             document.querySelectorAll('.phase').forEach(p => p.classList.remove('active'));
             currentPhase = phase;
