@@ -1,6 +1,3 @@
-Ось повний код.
-
-```html
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -1348,7 +1345,10 @@
         const UPDATE_BANNER_MS      = 60000;   // напис про оновлення висить 1 хвилину
         const UPDATE_MAX_WAIT_MS    = 300000;  // максимум чекати "зручного моменту" 5 хвилин
         const UPDATE_FLAG_KEY       = 'randomnew_updated_at';
-        const UPDATE_SOUND_MS       = 10000;   // звук після автооновлення грає 10 секунд
+        const UPDATE_SOUND_MS       = 10000;   // звук після автооновлення стартує, якщо від оновлення минуло менше 10 секунд
+
+        /* ЗМІНЕНО: звук, який грає разом з написом «Вміст оновлено автоматично» */
+        const UPDATE_AUDIO_SRC = './автоматично.mp3';   // файл у тій самій папці
 
         /* ============================================================
            ДОДАНО: ОЗВУЧКА КАВИ (аудіо на відео-кава + меню-кава за графіком)
@@ -1535,6 +1535,13 @@
             return false;
         }
 
+        /* ЗМІНЕНО: ключ півгодинного слота (2 слоти на годину: 00–29 і 30–59).
+           Використовується, щоб поза розкладом озвучка грала не більше 2 разів на годину. */
+        function coffeeSlotKey() {
+            const k = getKyivParts();
+            return k.year + '-' + k.month + '-' + k.day + '-' + k.hour + '-' + (k.minute >= 30 ? 1 : 0);
+        }
+
         function stopCoffeeAudio() {
             if (coffeeAudio) {
                 try { coffeeAudio.pause(); coffeeAudio.currentTime = 0; } catch (e) {}
@@ -1542,11 +1549,17 @@
         }
 
         function startCoffeeAudio() {
-            // поза графіком — не граємо
-            if (!isCoffeeAudioTime()) return;
             // під час хвилини мовчання — не граємо
             const so = document.getElementById('silenceOverlay');
             if (so && so.classList.contains('active')) return;
+
+            // ЗМІНЕНО: у вікнах розкладу граємо завжди;
+            // поза розкладом — не більше одного разу на кожні 30 хвилин (2 рази на годину)
+            if (!isCoffeeAudioTime()) {
+                const key = coffeeSlotKey();
+                if (window.__coffeeSlotKey === key) return;
+                window.__coffeeSlotKey = key;
+            }
 
             try {
                 // зупиняємо аудіо від попередньої версії скрипта (після автооновлення)
@@ -1600,6 +1613,9 @@
 
             // ДОДАНО: під час хвилини мовчання озвучка кави не грає
             stopCoffeeAudio();
+
+            // ЗМІНЕНО: під час хвилини мовчання зупиняємо і звук оновлення
+            try { if (window.__updateAudio) { window.__updateAudio.pause(); } } catch (e) {}
 
             const secondsEl = document.getElementById('silenceSeconds');
             const barEl = document.getElementById('silenceBar');
@@ -1976,7 +1992,7 @@
             }
         }
 
-        /* Весела мелодія (генерується в браузері, без файлів) */
+        /* Весела мелодія (генерується в браузері, без файлів) — залишена як запасний варіант */
         function playUpdateSound(durationMs) {
             try {
                 const AC = window.AudioContext || window.webkitAudioContext;
@@ -2053,7 +2069,40 @@
             } catch (e) {}
         }
 
-        /* Показ великого напису 1 хв після автооновлення + звук 10 сек */
+        /* ЗМІНЕНО: програти файл автоматично.mp3 разом з написом про оновлення */
+        function playUpdateAudioFile(fallbackMs) {
+            try {
+                // зупиняємо попередній екземпляр, якщо був
+                if (window.__updateAudio) {
+                    try { window.__updateAudio.pause(); } catch (e) {}
+                }
+                const a = new Audio(encodeURI(UPDATE_AUDIO_SRC));
+                a.preload = 'auto';
+                a.loop = false;
+                window.__updateAudio = a;
+
+                // якщо файл не знайдено / не відтворюється — запасна вбудована мелодія
+                a.addEventListener('error', () => {
+                    if (!isSilenceActive()) playUpdateSound(fallbackMs);
+                });
+
+                const p = a.play();
+                if (p && typeof p.catch === 'function') {
+                    p.catch(() => {
+                        // автозвук заблоковано — пробуємо ще раз після першого дотику/кліку
+                        const retry = () => {
+                            if (!isSilenceActive()) { try { a.play().catch(() => {}); } catch (e) {} }
+                        };
+                        document.addEventListener('click', retry, { once: true });
+                        document.addEventListener('touchstart', retry, { once: true });
+                    });
+                }
+            } catch (e) {
+                playUpdateSound(fallbackMs);
+            }
+        }
+
+        /* Показ великого напису 1 хв після автооновлення + звук */
         function showUpdateBannerIfNeeded() {
             try {
                 const ts = parseInt(localStorage.getItem(UPDATE_FLAG_KEY) || '0', 10);
@@ -2065,10 +2114,11 @@
                     banner.classList.add('active');
                     setTimeout(() => banner.classList.remove('active'), left);
 
-                    // Звук — тільки перші 10 секунд після оновлення і не під час хвилини мовчання
+                    // ЗМІНЕНО: звук — файл автоматично.mp3, у момент появи напису
+                    // (тільки якщо від оновлення минуло менше UPDATE_SOUND_MS, щоб не грав при ручному перезавантаженні)
                     const soundLeft = UPDATE_SOUND_MS - elapsed;
                     if (soundLeft > 1000 && !isSilenceActive()) {
-                        playUpdateSound(soundLeft);
+                        playUpdateAudioFile(soundLeft);
                     }
                 } else {
                     localStorage.removeItem(UPDATE_FLAG_KEY);
@@ -2111,7 +2161,7 @@
 
             clearPhaseTimers();
 
-            // ДОДАНО: озвучка кави — старт на відео кави (якщо час за графіком),
+            // ДОДАНО: озвучка кави — старт на відео кави (за розкладом, а поза розкладом — 2 рази на годину),
             // продовжується на меню кави, зупиняється на всіх інших фазах
             if (phase === PHASE_VIDEO) {
                 startCoffeeAudio();
@@ -2592,7 +2642,7 @@
 
         tickClock();
         initSilence();
-        initAutoUpdate();   // автооновлення + напис про оновлення
+        initAutoUpdate();   // автооновлення + напис про оновлення + звук автоматично.mp3
         switchToPhase(PHASE_PROMO);
 
         fetch(noCache('./data/promotions.json'))
@@ -2636,4 +2686,3 @@
     </script>
 </body>
 </html>
-```
