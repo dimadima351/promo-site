@@ -1312,11 +1312,8 @@
     (function () {
         'use strict';
 
-        const MY_GEN = window.__gen = (window.__gen || 0) + 1;   // номер версії скрипта
+        const MY_GEN = window.__gen = (window.__gen || 0) + 1;
 
-        /* ============================================================
-           КОНСТАНТИ
-           ============================================================ */
         const PLACEHOLDER = './images/0.png';
         const KYIV_TZ = 'Europe/Kyiv';
 
@@ -1328,42 +1325,29 @@
         const PROMO_SEQUENCE = [
             'single', 'double', 'grid', 'pair', 'singleBest',
             'single', 'single', 'doubleRandom', 'doubleRandom',
-            'mega'   // ← слайд "МЕГА ЦІНА" (останній)
+            'mega'
         ];
 
         const PROMO_SLIDE_DURATION = 10000;
         const PROMO_TOTAL_SLIDES   = PROMO_SEQUENCE.length;
         const MENU_DURATION        = 20000;
 
-        /* ---- ХВИЛИНА МОВЧАННЯ: 08:58 → 09:03 (5 хвилин) ---- */
         const SILENCE_START_HOUR   = 8;
         const SILENCE_START_MINUTE = 58;
-        const SILENCE_DURATION_MS  = 300000; // 5 хвилин = 300 секунд
+        const SILENCE_DURATION_MS  = 300000;
 
-        /* ---- АВТООНОВЛЕННЯ СТОРІНКИ ---- */
-        const UPDATE_CHECK_INTERVAL = 60000;   // перевірка раз на 1 хвилину
-        const UPDATE_BANNER_MS      = 60000;   // напис про оновлення висить 1 хвилину
-        const UPDATE_MAX_WAIT_MS    = 300000;  // максимум чекати "зручного моменту" 5 хвилин
+        const UPDATE_CHECK_INTERVAL = 60000;
+        const UPDATE_BANNER_MS      = 60000;
+        const UPDATE_MAX_WAIT_MS    = 300000;
         const UPDATE_FLAG_KEY       = 'randomnew_updated_at';
-        const UPDATE_SOUND_MS       = 10000;   // звук після автооновлення стартує, якщо від оновлення минуло менше 10 секунд
+        const UPDATE_SOUND_MS       = 10000;
 
-        /* ЗМІНЕНО: звук, який грає разом з написом «Вміст оновлено автоматично» */
-        const UPDATE_AUDIO_SRC = './автоматично.mp3';   // файл у тій самій папці
+        const UPDATE_AUDIO_SRC = './автоматично.mp3';
+        const COFFEE_AUDIO_SRC = './каваозвучка.mp3';
 
-        /* ============================================================
-           ДОДАНО: ОЗВУЧКА КАВИ (аудіо на відео-кава + меню-кава за графіком)
-           ============================================================ */
-        const COFFEE_AUDIO_SRC = './каваозвучка.mp3';   // файл у папці проєкту
-
-        // Часові вікна (за київським часом): [година початку, хвилина початку, година кінця, хвилина кінця]
-        const COFFEE_AUDIO_WINDOWS = [
-            [8, 0,  8, 30],
-            [10, 0, 11, 0],
-            [13, 0, 13, 30],
-            [15, 0, 15, 30],
-            [18, 0, 18, 30],
-            [21, 0, 21, 30]
-        ];
+        /* ЗМІНЕНО: озвучка кави — лише 2 рази на годину: один раз у першій півгодині (00-29)
+           і один раз у другій півгодині (30-59). Графік більше не використовується. */
+        // COFFEE_AUDIO_WINDOWS більше не потрібен
 
         let currentPhase = null;
         let promoSlideIndex = 0;
@@ -1384,21 +1368,16 @@
         let bounceTimer1 = null;
         let bounceTimer2 = null;
 
-        /* стан автооновлення */
-        let updateBaseline = null;   // підпис поточної версії файлу
-        let pendingReload  = false;  // знайдено нову версію, чекаємо зручного моменту
+        let updateBaseline = null;
+        let pendingReload  = false;
         let pendingSince   = 0;
-        let swapping       = false;  // іде підміна вмісту
+        let swapping       = false;
 
-        /* ДОДАНО: стан аудіо озвучки кави */
         let coffeeAudio = null;
 
-        /* ============================================================
-           ДОДАНО: ПЕРЕДЗАВАНТАЖЕННЯ КАРТИНОК НАСТУПНОГО СЛАЙДА
-           ============================================================ */
-        const imgUrlMap = new Map();     // id товару -> адреса картинки, яку вже вантажимо
-        const preparedSlides = {};       // номер слайда -> заздалегідь вибрані товари
-        const preloadHold = [];          // тримаємо посилання, щоб браузер не викинув картинки
+        const imgUrlMap = new Map();
+        const preparedSlides = {};
+        const preloadHold = [];
 
         function preloadImage(item) {
             if (!item || !item.image) return Promise.resolve();
@@ -1417,12 +1396,10 @@
             });
         }
 
-        // Адреса картинки: та, що вже завантажена, або нова, якщо не передзавантажували
         function imgFor(item) {
             return imgUrlMap.get(item.id) || noCache(item.image);
         }
 
-        // Вибір товарів для слайда за його типом
         function pickForMode(mode) {
             let items = [];
             if (mode === 'single') {
@@ -1444,7 +1421,6 @@
             return items || [];
         }
 
-        // Заздалегідь вибрати товари слайда і почати вантажити їхні картинки
         function prepareSlide(index) {
             if (index >= PROMO_TOTAL_SLIDES) return;
             if (!dataLoaded || dataError) return;
@@ -1455,14 +1431,10 @@
             preparedSlides[index] = items;
         }
 
-        // Передзавантажити картинки меню кави
         function preloadMenuImages() {
             coffeeItems.forEach(it => preloadImage(it));
         }
 
-        /* ============================================================
-           ЧАСОВІ ПОЯСИ / DST / ГОДИННИК
-           ============================================================ */
         function getKyivParts(date) {
             date = date || new Date();
             const fmt = new Intl.DateTimeFormat('en-GB', {
@@ -1490,7 +1462,6 @@
             return Math.round((asUTC - date.getTime()) / 3600000);
         }
 
-        /* ---- ДЕНЬ ВІЙНИ: 24.02.2022 = 1-й день ---- */
         function getWarDay() {
             const k = getKyivParts();
             const today = Date.UTC(k.year, k.month - 1, k.day);
@@ -1498,7 +1469,6 @@
             return Math.floor((today - start) / 86400000) + 1;
         }
 
-        /* Годинник — тільки ГГ:ХХ, оновлюється при зміні хвилини */
         let lastClockStr = '';
 
         function updateClock() {
@@ -1522,21 +1492,9 @@
         }
 
         /* ============================================================
-           ДОДАНО: КЕРУВАННЯ АУДІО ОЗВУЧКИ КАВИ
+           ЗМІНЕНО: ОЗВУЧКА КАВИ — ЛИШЕ 2 РАЗИ НА ГОДИНУ
+           (один раз у 00-29 хв, один раз у 30-59 хв)
            ============================================================ */
-        function isCoffeeAudioTime() {
-            const k = getKyivParts();
-            const nowMin = k.hour * 60 + k.minute;
-            for (const w of COFFEE_AUDIO_WINDOWS) {
-                const startMin = w[0] * 60 + w[1];
-                const endMin   = w[2] * 60 + w[3];
-                if (nowMin >= startMin && nowMin < endMin) return true;
-            }
-            return false;
-        }
-
-        /* ЗМІНЕНО: ключ півгодинного слота (2 слоти на годину: 00–29 і 30–59).
-           Використовується, щоб поза розкладом озвучка грала не більше 2 разів на годину. */
         function coffeeSlotKey() {
             const k = getKyivParts();
             return k.year + '-' + k.month + '-' + k.day + '-' + k.hour + '-' + (k.minute >= 30 ? 1 : 0);
@@ -1549,20 +1507,17 @@
         }
 
         function startCoffeeAudio() {
-            // під час хвилини мовчання — не граємо
             const so = document.getElementById('silenceOverlay');
             if (so && so.classList.contains('active')) return;
 
-            // ЗМІНЕНО: у вікнах розкладу граємо завжди;
-            // поза розкладом — не більше одного разу на кожні 30 хвилин (2 рази на годину)
-            if (!isCoffeeAudioTime()) {
-                const key = coffeeSlotKey();
-                if (window.__coffeeSlotKey === key) return;
-                window.__coffeeSlotKey = key;
-            }
+            // ЗМІНЕНО: перевіряємо, чи вже грала озвучка у поточному півгодинному слоті
+            const key = coffeeSlotKey();
+            if (window.__coffeeSlotKey === key) return;
+
+            // Позначаємо слот використаним
+            window.__coffeeSlotKey = key;
 
             try {
-                // зупиняємо аудіо від попередньої версії скрипта (після автооновлення)
                 if (window.__coffeeAudio && window.__coffeeAudio !== coffeeAudio) {
                     try { window.__coffeeAudio.pause(); } catch (e) {}
                 }
@@ -1578,9 +1533,6 @@
             } catch (e) {}
         }
 
-        /* ============================================================
-           ХВИЛИНА МОВЧАННЯ: 08:58 → 09:03
-           ============================================================ */
         function msUntilNextSilenceStart() {
             const now = new Date();
             const k = getKyivParts(now);
@@ -1611,10 +1563,8 @@
             const overlay = document.getElementById('silenceOverlay');
             if (!overlay) return;
 
-            // ДОДАНО: під час хвилини мовчання озвучка кави не грає
             stopCoffeeAudio();
 
-            // ЗМІНЕНО: під час хвилини мовчання зупиняємо і звук оновлення
             try { if (window.__updateAudio) { window.__updateAudio.pause(); } } catch (e) {}
 
             const secondsEl = document.getElementById('silenceSeconds');
@@ -1669,9 +1619,6 @@
             scheduleNextSilence();
         }
 
-        /* ============================================================
-           УТИЛІТИ
-           ============================================================ */
         function noCache(url) {
             const sep = url.includes('?') ? '&' : '?';
             return url + sep + 't=' + Date.now();
@@ -1860,7 +1807,6 @@
             return pickItemsPreferUnused(allItems, 2);
         }
 
-        /* Для MEGA — пріоритет bestPrice, потім звичайні */
         function pickMegaItem() {
             let pool = bestItems.length > 0 ? bestItems : allItems;
             if (pool.length === 0) return null;
@@ -1874,9 +1820,6 @@
             return item;
         }
 
-        /* ============================================================
-           АВТООНОВЛЕННЯ СТОРІНКИ (randomnew.html) БЕЗ ПЕРЕЗАВАНТАЖЕННЯ
-           ============================================================ */
         function isSilenceActive() {
             const o = document.getElementById('silenceOverlay');
             return !!(o && o.classList.contains('active'));
@@ -1890,7 +1833,6 @@
             return String(h) + ':' + str.length;
         }
 
-        /* Підпис поточної версії файлу на сервері */
         async function fetchPageSignature() {
             const ctrl = new AbortController();
             const t = setTimeout(() => ctrl.abort(), 8000);
@@ -1910,7 +1852,6 @@
             }
         }
 
-        /* Підміна вмісту сторінки БЕЗ перезавантаження (повноекранний режим не збивається) */
         async function applyReload() {
             if (swapping) return;
             swapping = true;
@@ -1920,13 +1861,10 @@
                 const html = await r.text();
                 const doc = new DOMParser().parseFromString(html, 'text/html');
 
-                // прапорець для напису і звуку після оновлення
                 try { localStorage.setItem(UPDATE_FLAG_KEY, String(Date.now())); } catch (e) {}
 
-                // зупиняємо всі таймери і слухачі старої версії
                 if (window.__killAll) window.__killAll();
 
-                // стилі: замінюємо всі <style>
                 document.head.querySelectorAll('style').forEach(n => n.remove());
                 doc.head.querySelectorAll('style').forEach(n => {
                     const s = document.createElement('style');
@@ -1934,26 +1872,22 @@
                     document.head.appendChild(s);
                 });
 
-                // розмітка
                 const scripts = Array.from(doc.body.querySelectorAll('script'));
                 scripts.forEach(s => s.remove());
                 document.body.removeAttribute('data-phase');
                 document.body.innerHTML = doc.body.innerHTML;
 
-                // запуск нової версії скрипта
                 scripts.forEach(s => {
                     const n = document.createElement('script');
                     n.textContent = s.textContent;
                     document.body.appendChild(n);
                 });
             } catch (e) {
-                // запасний варіант: звичайне перезавантаження
                 try { localStorage.setItem(UPDATE_FLAG_KEY, String(Date.now())); } catch (e2) {}
                 location.reload();
             }
         }
 
-        /* Оновлює, якщо є нова версія і зараз не хвилина мовчання */
         function tryReloadIfPending(force) {
             if (!pendingReload) return false;
             if (isSilenceActive()) return false;
@@ -1966,7 +1900,6 @@
 
         async function checkForUpdate() {
             if (MY_GEN !== window.__gen) return;
-            // Якщо вже знайшли оновлення — просто чекаємо момент (або спрацює таймаут)
             if (pendingReload) {
                 tryReloadIfPending(false);
                 return;
@@ -1982,24 +1915,19 @@
                 if (sig !== updateBaseline) {
                     pendingReload = true;
                     pendingSince = Date.now();
-                    // Якщо зараз початок промо-фази — оновлюємось одразу
                     if (currentPhase === PHASE_PROMO && promoSlideIndex === 0) {
                         tryReloadIfPending(true);
                     }
                 }
-            } catch (e) {
-                /* немає зв'язку — спробуємо наступного разу */
-            }
+            } catch (e) {}
         }
 
-        /* Весела мелодія (генерується в браузері, без файлів) — залишена як запасний варіант */
         function playUpdateSound(durationMs) {
             try {
                 const AC = window.AudioContext || window.webkitAudioContext;
                 if (!AC) return;
                 const ctx = new AC();
 
-                // Якщо браузер блокує автозвук — спробуємо відновити
                 if (ctx.state === 'suspended') {
                     ctx.resume().catch(() => {});
                     const retry = () => { ctx.resume().catch(() => {}); };
@@ -2010,7 +1938,6 @@
                 const dur = Math.max(1, durationMs / 1000);
                 const t0 = ctx.currentTime + 0.05;
 
-                // Загальна гучність із плавним затуханням в кінці
                 const master = ctx.createGain();
                 master.gain.setValueAtTime(0.0001, t0);
                 master.gain.linearRampToValueAtTime(0.35, t0 + 0.2);
@@ -2018,7 +1945,6 @@
                 master.gain.linearRampToValueAtTime(0.0001, t0 + dur);
                 master.connect(ctx.destination);
 
-                // Мелодія (Гц): веселий мотив
                 const C5 = 523.25, D5 = 587.33, E5 = 659.25, G5 = 783.99,
                       A5 = 880.00, C6 = 1046.50, G4 = 392.00, E4 = 329.63;
                 const melody = [
@@ -2027,7 +1953,7 @@
                     D5, G5, A5, C6, A5, G5, E5, G4,
                     E4, G4, C5, E5, G5, E5, C5, C5
                 ];
-                const step = 0.25; // секунд на ноту
+                const step = 0.25;
 
                 let t = t0;
                 let i = 0;
@@ -2046,7 +1972,6 @@
                     osc.start(t);
                     osc.stop(t + step);
 
-                    // Низька нота кожні 4 ноти — ритм
                     if (i % 4 === 0) {
                         const bo = ctx.createOscillator();
                         const bg = ctx.createGain();
@@ -2069,10 +1994,8 @@
             } catch (e) {}
         }
 
-        /* ЗМІНЕНО: програти файл автоматично.mp3 разом з написом про оновлення */
         function playUpdateAudioFile(fallbackMs) {
             try {
-                // зупиняємо попередній екземпляр, якщо був
                 if (window.__updateAudio) {
                     try { window.__updateAudio.pause(); } catch (e) {}
                 }
@@ -2081,7 +2004,6 @@
                 a.loop = false;
                 window.__updateAudio = a;
 
-                // якщо файл не знайдено / не відтворюється — запасна вбудована мелодія
                 a.addEventListener('error', () => {
                     if (!isSilenceActive()) playUpdateSound(fallbackMs);
                 });
@@ -2089,7 +2011,6 @@
                 const p = a.play();
                 if (p && typeof p.catch === 'function') {
                     p.catch(() => {
-                        // автозвук заблоковано — пробуємо ще раз після першого дотику/кліку
                         const retry = () => {
                             if (!isSilenceActive()) { try { a.play().catch(() => {}); } catch (e) {} }
                         };
@@ -2102,7 +2023,6 @@
             }
         }
 
-        /* Показ великого напису 1 хв після автооновлення + звук */
         function showUpdateBannerIfNeeded() {
             try {
                 const ts = parseInt(localStorage.getItem(UPDATE_FLAG_KEY) || '0', 10);
@@ -2114,8 +2034,6 @@
                     banner.classList.add('active');
                     setTimeout(() => banner.classList.remove('active'), left);
 
-                    // ЗМІНЕНО: звук — файл автоматично.mp3, у момент появи напису
-                    // (тільки якщо від оновлення минуло менше UPDATE_SOUND_MS, щоб не грав при ручному перезавантаженні)
                     const soundLeft = UPDATE_SOUND_MS - elapsed;
                     if (soundLeft > 1000 && !isSilenceActive()) {
                         playUpdateAudioFile(soundLeft);
@@ -2128,13 +2046,10 @@
 
         function initAutoUpdate() {
             showUpdateBannerIfNeeded();
-            checkForUpdate(); // базова версія одразу при запуску
+            checkForUpdate();
             setInterval(checkForUpdate, UPDATE_CHECK_INTERVAL);
         }
 
-        /* ============================================================
-           ТАЙМЕРИ
-           ============================================================ */
         function clearPhaseTimers() {
             if (promoRotationId)      { clearInterval(promoRotationId); promoRotationId = null; }
             if (videoFallbackTimeout) { clearTimeout(videoFallbackTimeout); videoFallbackTimeout = null; }
@@ -2144,9 +2059,6 @@
             if (bounceTimer2)         { clearTimeout(bounceTimer2); bounceTimer2 = null; }
         }
 
-        /* ============================================================
-           ПЕРЕМИКАННЯ ФАЗ
-           ============================================================ */
         function switchToPhase(phase) {
             if (currentPhase === phase) return;
 
@@ -2161,29 +2073,24 @@
 
             clearPhaseTimers();
 
-            // ДОДАНО: озвучка кави — старт на відео кави (за розкладом, а поза розкладом — 2 рази на годину),
-            // продовжується на меню кави, зупиняється на всіх інших фазах
             if (phase === PHASE_VIDEO) {
                 startCoffeeAudio();
             } else if (phase !== PHASE_MENU) {
                 stopCoffeeAudio();
             }
 
-            // ДОДАНО: передзавантаження картинок
             if (phase === PHASE_VIDEO) {
-                preloadMenuImages();      // під час відео кави вантажимо картинки меню
+                preloadMenuImages();
             } else if (phase === PHASE_VIDEO2) {
-                prepareSlide(0);          // під час site.mp4 готуємо 1-й слайд нового циклу
+                prepareSlide(0);
             }
 
             document.querySelectorAll('.phase').forEach(p => p.classList.remove('active'));
             currentPhase = phase;
 
-            // Атрибут для CSS: ховає сніг на меню та відео (див. newyear1.css)
             document.body.setAttribute('data-phase', phase);
 
             if (phase === PHASE_PROMO) {
-                // на початку нового циклу застосовуємо оновлення, якщо воно є
                 if (pendingReload && tryReloadIfPending(true)) return;
 
                 document.getElementById('phasePromo').classList.add('active');
@@ -2199,9 +2106,6 @@
             }
         }
 
-        /* ============================================================
-           ФАЗА 1: ПРОМО
-           ============================================================ */
         function enterPromoPhase() {
             promoSlideIndex = 0;
             lastSingleId = null;
@@ -2237,7 +2141,6 @@
                 return;
             }
 
-            // беремо заздалегідь підготовлені товари (картинки вже завантажені)
             let items = preparedSlides[index];
             delete preparedSlides[index];
             if (!items) {
@@ -2261,7 +2164,6 @@
 
             container.innerHTML = html;
 
-            // Клас mega-mode для повноекранного показу
             if (mode === 'mega') {
                 phasePromo.classList.add('mega-mode');
                 container.classList.remove('fade-in');
@@ -2273,8 +2175,6 @@
             }
 
             scheduleBounce();
-
-            // ДОДАНО: одразу готуємо наступний слайд
             prepareSlide(index + 1);
         }
 
@@ -2369,9 +2269,6 @@
             }).join('')}</div>`;
         }
 
-        /* ============================================================
-           MEGA СЛАЙД
-           ============================================================ */
         function renderMega(item) {
             if (!item) return '<p class="random-loading">Немає товарів</p>';
 
@@ -2450,9 +2347,6 @@
             bounceTimer2 = setTimeout(triggerPriceBounce, 7000);
         }
 
-        /* ============================================================
-           ФАЗА 2: ВІДЕО КАВА
-           ============================================================ */
         function enterVideoPhase() {
             const video = document.getElementById('introVideoEl');
             if (!video) { switchToPhase(PHASE_MENU); return; }
@@ -2473,9 +2367,6 @@
             video.play().catch(() => {});
         }
 
-        /* ============================================================
-           ФАЗА 3: МЕНЮ (без анімацій: картки і ціни статичні)
-           ============================================================ */
         function enterMenuPhase() {
             const phaseMenu = document.getElementById('phaseMenu');
             const grid = document.getElementById('menuGrid');
@@ -2526,9 +2417,6 @@
             menuExitTimeout = setTimeout(() => switchToPhase(PHASE_VIDEO2), MENU_DURATION);
         }
 
-        /* ============================================================
-           ФАЗА 4: ВІДЕО site.mp4
-           ============================================================ */
         function enterVideo2Phase() {
             const video = document.getElementById('siteVideoEl');
             if (!video) { switchToPhase(PHASE_PROMO); return; }
@@ -2549,9 +2437,6 @@
             video.play().catch(() => {});
         }
 
-        /* ============================================================
-           FULLSCREEN
-           ============================================================ */
         function toggleFullscreen() {
             const el = document.documentElement;
             if (!document.fullscreenElement) {
@@ -2587,11 +2472,6 @@
             if (currentPhase === PHASE_VIDEO) switchToPhase(PHASE_MENU);
         });
 
-        /* ============================================================
-           ІНДИКАТОР ІНТЕРНЕТУ
-           Зелений: з'єднання стабільне.
-           Червоний: пристрій офлайн або сервер не відповів 2 рази поспіль.
-           ============================================================ */
         (function initNetStatus() {
             const el = document.getElementById('netStatus');
             let fails = 0;
@@ -2629,9 +2509,6 @@
             setInterval(check, 10000);
         })();
 
-        /* ============================================================
-           ІНІЦІАЛІЗАЦІЯ
-           ============================================================ */
         document.getElementById('promoDates').textContent =
             'Акційна пропозиція діє ' + formatDates();
 
@@ -2642,7 +2519,7 @@
 
         tickClock();
         initSilence();
-        initAutoUpdate();   // автооновлення + напис про оновлення + звук автоматично.mp3
+        initAutoUpdate();
         switchToPhase(PHASE_PROMO);
 
         fetch(noCache('./data/promotions.json'))
