@@ -1,0 +1,2727 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Ваш ПАРТНЕР | Слайд-шоу</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+
+    <!-- Відстеження таймерів/слухачів, щоб безпечно підміняти вміст без перезавантаження -->
+    <script>
+    (function () {
+        if (window.__tracker) return;
+        window.__tracker = true;
+
+        var timeouts = {};
+        var intervals = {};
+        var listeners = [];
+
+        var oST = window.setTimeout;
+        var oSI = window.setInterval;
+        var oCT = window.clearTimeout;
+        var oCI = window.clearInterval;
+
+        window.setTimeout = function (fn, ms) {
+            var args = Array.prototype.slice.call(arguments, 2);
+            var id;
+            id = oST.call(window, function () {
+                delete timeouts[id];
+                if (typeof fn === 'function') {
+                    fn.apply(window, args);
+                }
+            }, ms);
+            timeouts[id] = true;
+            return id;
+        };
+
+        window.setInterval = function (fn, ms) {
+            var args = Array.prototype.slice.call(arguments, 2);
+            var id = oSI.call(window, function () {
+                if (typeof fn === 'function') {
+                    fn.apply(window, args);
+                }
+            }, ms);
+            intervals[id] = true;
+            return id;
+        };
+
+        var targets = [window, document];
+        for (var i = 0; i < targets.length; i++) {
+            (function (t) {
+                if (!t || !t.addEventListener) return;
+                var orig = t.addEventListener;
+                t.addEventListener = function (type, fn, opts) {
+                    var useCapture = (typeof opts === 'boolean') ? opts : false;
+                    listeners.push([t, type, fn, useCapture]);
+                    return orig.call(t, type, fn, useCapture);
+                };
+            })(targets[i]);
+        }
+
+        window.__killAll = function () {
+            var k;
+            for (k in timeouts) {
+                if (timeouts.hasOwnProperty(k)) {
+                    try { oCT.call(window, Number(k)); } catch (e) {}
+                }
+            }
+            for (k in intervals) {
+                if (intervals.hasOwnProperty(k)) {
+                    try { oCI.call(window, Number(k)); } catch (e) {}
+                }
+            }
+            timeouts = {};
+            intervals = {};
+            for (var j = 0; j < listeners.length; j++) {
+                try {
+                    listeners[j][0].removeEventListener(listeners[j][1], listeners[j][2], listeners[j][3]);
+                } catch (e) {}
+            }
+            listeners.length = 0;
+        };
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            -webkit-box-sizing: border-box;
+            -moz-box-sizing: border-box;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #ffffff;
+            color: #333333;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            cursor: pointer;
+        }
+
+        img {
+            border: 0;
+        }
+
+        /* ============================================================
+           ФАЗИ (базова сумісна верстка для старих Smart TV)
+           ============================================================ */
+        .phase {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            overflow: hidden;
+        }
+        .phase.active {
+            display: block;
+        }
+        .phase-promo { background-color: #ffffff; cursor: pointer; }
+        .phase-menu {
+            background-color: #120c08;
+            background-image: -webkit-linear-gradient(rgba(18, 12, 8, 0.85), rgba(18, 12, 8, 0.85)),
+                              url('https://images.unsplash.com/photo-1447933601403-0c6688de566e?q=80&w=1920&auto=format&fit=crop');
+            background-image: linear-gradient(rgba(18, 12, 8, 0.85), rgba(18, 12, 8, 0.85)),
+                              url('https://images.unsplash.com/photo-1447933601403-0c6688de566e?q=80&w=1920&auto=format&fit=crop');
+            background-position: center center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            cursor: default;
+        }
+
+        /* ============================================================
+           ФАЗА 1: ШАПКА ПРОМО + ГОДИННИК
+           ============================================================ */
+        .promo-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            height: 68px;
+            height: 9vh;
+            min-height: 54px;
+            display: table;
+            table-layout: fixed;
+            padding: 0 2.5vw;
+            background-color: #e60d0d;
+            background-image: -webkit-linear-gradient(315deg, #ff2b2b, #d90000);
+            background-image: linear-gradient(135deg, #ff2b2b, #d90000);
+            color: #ffffff;
+            -webkit-box-shadow: 0 4px 16px rgba(255, 11, 11, 0.25);
+            box-shadow: 0 4px 16px rgba(255, 11, 11, 0.25);
+            z-index: 100;
+        }
+        .promo-header-cell {
+            display: table-cell;
+            vertical-align: middle;
+        }
+        .promo-header-left { width: 42%; text-align: left; white-space: nowrap; overflow: hidden; }
+        .promo-header-center { width: 16%; text-align: center; white-space: nowrap; }
+        .promo-header-right { width: 42%; text-align: right; white-space: nowrap; }
+
+        .promo-logo {
+            display: inline-block;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+        .promo-logo img {
+            height: 40px;
+            height: 5vh;
+            max-height: 54px;
+            width: auto;
+            vertical-align: middle;
+            margin-right: 12px;
+        }
+        .promo-logo-text {
+            display: inline-block;
+            vertical-align: middle;
+            font-size: 24px;
+            font-size: 3vh;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            line-height: 1;
+            white-space: nowrap;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /* ---- ГОДИННИК (компактний, тільки ГГ:ХХ) ---- */
+        .promo-clock {
+            display: inline-block;
+            vertical-align: middle;
+            background-color: rgba(255, 255, 255, 0.18);
+            padding: 6px 20px;
+            padding: 0.7vh 1.8vw;
+            -webkit-border-radius: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            -webkit-box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+        }
+        .promo-clock-time {
+            font-size: 26px;
+            font-size: 3.4vh;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: 0.06em;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+            white-space: nowrap;
+        }
+
+        .promo-dates {
+            display: inline-block;
+            vertical-align: middle;
+            font-size: 14px;
+            font-size: 1.6vh;
+            font-weight: 600;
+            background-color: rgba(255, 255, 255, 0.18);
+            padding: 7px 16px;
+            padding: 0.9vh 1.4vw;
+            -webkit-border-radius: 30px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            white-space: nowrap;
+        }
+
+        .random-main {
+            position: absolute;
+            top: 9vh;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            overflow: hidden;
+            padding: 1.2vh 1.8vw 1.5vh;
+        }
+        .random-container {
+            width: 100%;
+            max-width: 1700px;
+            height: 100%;
+            margin: 0 auto;
+            position: relative;
+        }
+        .random-loading {
+            text-align: center;
+            color: #888888;
+            font-size: 22px;
+            padding-top: 32vh;
+        }
+
+        /* ============================================================
+           SINGLE (без анімацій картинок, пропорційне масштабування)
+           ============================================================ */
+        .mode-single {
+            display: table;
+            table-layout: fixed;
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            border: 2px solid #f0f0f0;
+            -webkit-border-radius: 20px;
+            border-radius: 20px;
+            padding: 2vh 2.2vw;
+            -webkit-box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        .mode-single .img-wrap {
+            display: table-cell;
+            vertical-align: middle;
+            text-align: center;
+            width: 50%;
+            height: 100%;
+            position: relative;
+            padding: 1vh 2vw 1vh 1vw;
+            overflow: hidden;
+        }
+        .mode-single .img-wrap img.main-img {
+            width: auto;
+            height: auto;
+            max-width: 96%;
+            max-height: 78vh;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        /* БЕЙДЖ (без анімацій) */
+        .badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            width: 120px;
+            height: 120px;
+            width: 16vh;
+            height: 16vh;
+            line-height: 16vh;
+            text-align: center;
+            -webkit-border-radius: 50%;
+            border-radius: 50%;
+            background-color: #e60d0d;
+            background-image: -webkit-linear-gradient(315deg, #ff2b2b, #d90000);
+            background-image: linear-gradient(135deg, #ff2b2b, #d90000);
+            color: #ffffff;
+            font-size: 32px;
+            font-size: 4.2vh;
+            font-weight: 800;
+            z-index: 10;
+            -webkit-box-shadow: 0 10px 30px rgba(255, 11, 11, 0.5), inset 0 -5px 12px rgba(0, 0, 0, 0.15);
+            box-shadow: 0 10px 30px rgba(255, 11, 11, 0.5), inset 0 -5px 12px rgba(0, 0, 0, 0.15);
+            letter-spacing: -1px;
+        }
+        .best-price-icon {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: auto;
+            height: auto;
+            max-width: 18vh;
+            max-height: 18vh;
+            z-index: 5;
+        }
+
+        .mode-single .info {
+            display: table-cell;
+            vertical-align: middle;
+            width: 50%;
+            padding-left: 2vw;
+            text-align: left;
+            overflow: hidden;
+        }
+        .manufacturer {
+            font-size: 24px;
+            font-size: 2.9vh;
+            color: #999999;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-bottom: 1vh;
+        }
+        .name {
+            font-size: 62px;
+            font-size: 8.2vh;
+            font-weight: 700;
+            color: #2c3e50;
+            line-height: 1.05;
+            letter-spacing: -1px;
+            max-height: 27vh;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+        .prices {
+            margin-top: 1.5vh;
+            overflow: visible;
+        }
+        .old-price {
+            font-size: 46px;
+            font-size: 5.6vh;
+            color: #b0b0b0;
+            text-decoration: line-through;
+            margin-bottom: 4px;
+            font-weight: 400;
+        }
+        .new-price {
+            display: inline-block;
+            line-height: 1;
+            color: #ff0b0b;
+            white-space: nowrap;
+        }
+        .new-price .price-int {
+            display: inline-block;
+            vertical-align: bottom;
+            font-size: 170px;
+            font-size: 24vh;
+            font-weight: 800;
+            line-height: 0.85;
+            letter-spacing: -4px;
+            text-shadow: 0 4px 20px rgba(255, 11, 11, 0.15);
+        }
+        .new-price .price-cents-wrap {
+            display: inline-block;
+            vertical-align: bottom;
+            padding-bottom: 1.8vh;
+            margin-left: 6px;
+        }
+        .new-price .price-cents {
+            display: block;
+            font-size: 82px;
+            font-size: 11vh;
+            font-weight: 600;
+            line-height: 1;
+        }
+        .new-price .price-unit {
+            display: block;
+            font-size: 20px;
+            font-size: 2.5vh;
+            font-weight: 400;
+            color: #999999;
+            margin-top: 4px;
+        }
+
+        /* ============================================================
+           DOUBLE / PAIR (стабільні пропорції фото на старих Smart TV)
+           ============================================================ */
+        .mode-double {
+            width: 100%;
+            height: 100%;
+            font-size: 0;
+            white-space: nowrap;
+        }
+        .double-card {
+            display: inline-block;
+            vertical-align: top;
+            width: 49%;
+            height: 100%;
+            font-size: 16px;
+            white-space: normal;
+            background-color: #ffffff;
+            border: 2px solid #f0f0f0;
+            -webkit-border-radius: 20px;
+            border-radius: 20px;
+            padding: 1.8vh 1.8vw;
+            -webkit-box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            position: relative;
+        }
+        .double-card + .double-card {
+            margin-left: 2%;
+        }
+        .double-card .img-wrap {
+            position: relative;
+            width: 100%;
+            height: 52%;
+            line-height: 41vh;
+            text-align: center;
+            overflow: hidden;
+        }
+        .double-card .img-wrap img.main-img {
+            width: auto;
+            height: auto;
+            max-width: 96%;
+            max-height: 40vh;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .double-card .badge {
+            width: 72px;
+            height: 72px;
+            width: 9vh;
+            height: 9vh;
+            line-height: 9vh;
+            font-size: 18px;
+            font-size: 2.5vh;
+            top: 4px;
+            left: 4px;
+        }
+        .double-card .best-price-icon {
+            top: 0;
+            right: 0;
+            max-width: 14vh;
+            max-height: 14vh;
+        }
+        .double-card .info {
+            width: 100%;
+            height: 48%;
+            padding-top: 1vh;
+            text-align: left;
+            overflow: hidden;
+        }
+        .double-card .manufacturer {
+            font-size: 16px;
+            font-size: 2vh;
+            letter-spacing: 1.5px;
+            color: #999999;
+            text-transform: uppercase;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 4px;
+        }
+        .double-card .name {
+            font-size: 34px;
+            font-size: 4.5vh;
+            font-weight: 700;
+            color: #2c3e50;
+            line-height: 1.1;
+            letter-spacing: -0.8px;
+            max-height: 15.5vh;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+        .double-card .prices { margin-top: 0.8vh; }
+        .double-card .old-price {
+            font-size: 32px;
+            font-size: 4.2vh;
+            color: #b0b0b0;
+            text-decoration: line-through;
+            margin-bottom: 2px;
+        }
+        .double-card .new-price .price-int {
+            font-size: 130px;
+            font-size: 17.5vh;
+            font-weight: 800;
+            line-height: 0.85;
+            letter-spacing: -3px;
+        }
+        .double-card .new-price .price-cents-wrap { padding-bottom: 1.4vh; }
+        .double-card .new-price .price-cents {
+            font-size: 64px;
+            font-size: 8.5vh;
+            font-weight: 600;
+            line-height: 1;
+        }
+        .double-card .new-price .price-unit {
+            font-size: 17px;
+            font-size: 2.1vh;
+        }
+
+        /* ============================================================
+           GRID 2x2 (inline-block без зміни HTML-структури)
+           ============================================================ */
+        .mode-grid {
+            width: 100%;
+            height: 100%;
+            font-size: 0;
+        }
+        .grid-card {
+            display: inline-block;
+            vertical-align: top;
+            width: 49%;
+            height: 48.5%;
+            margin-bottom: 1.2%;
+            font-size: 0;
+            white-space: nowrap;
+            background-color: #ffffff;
+            border: 2px solid #f0f0f0;
+            -webkit-border-radius: 16px;
+            border-radius: 16px;
+            padding: 1vh 1.2vw;
+            -webkit-box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+            position: relative;
+        }
+        .grid-card:nth-child(even) {
+            margin-left: 2%;
+        }
+        .grid-card .img-wrap {
+            display: inline-block;
+            vertical-align: middle;
+            text-align: center;
+            width: 46%;
+            height: 100%;
+            line-height: 36vh;
+            position: relative;
+            padding-right: 1vw;
+            overflow: hidden;
+        }
+        .grid-card .img-wrap img.main-img {
+            width: auto;
+            height: auto;
+            max-width: 96%;
+            max-height: 35vh;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .grid-card .badge {
+            width: 68px;
+            height: 68px;
+            width: 9vh;
+            height: 9vh;
+            line-height: 9vh;
+            font-size: 18px;
+            font-size: 2.4vh;
+            top: 2px;
+            left: 2px;
+        }
+        .grid-card .best-price-icon {
+            max-width: 5vh;
+            max-height: 5vh;
+            top: 2px;
+            right: 4px;
+        }
+        .grid-card .info {
+            display: inline-block;
+            vertical-align: middle;
+            width: 54%;
+            font-size: 16px;
+            white-space: normal;
+            text-align: left;
+            padding-left: 0.6vw;
+            overflow: hidden;
+        }
+        .grid-card .manufacturer {
+            font-size: 12px;
+            font-size: 1.3vh;
+            letter-spacing: 1px;
+            color: #999999;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 2px;
+        }
+        .grid-card .name {
+            font-size: 30px;
+            font-size: 4.3vh;
+            font-weight: 800;
+            color: #2c3e50;
+            line-height: 1.05;
+            letter-spacing: -0.8px;
+            max-height: 14vh;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+        .grid-card .prices { margin-top: 2px; }
+        .grid-card .old-price {
+            font-size: 26px;
+            font-size: 3.8vh;
+            color: #b0b0b0;
+            text-decoration: line-through;
+            margin-bottom: 1px;
+        }
+        .grid-card .new-price .price-int {
+            font-size: 108px;
+            font-size: 16vh;
+            font-weight: 800;
+            line-height: 0.85;
+            letter-spacing: -3px;
+        }
+        .grid-card .new-price .price-cents-wrap { padding-bottom: 1vh; }
+        .grid-card .new-price .price-cents {
+            font-size: 50px;
+            font-size: 7.5vh;
+            font-weight: 600;
+            line-height: 1;
+        }
+        .grid-card .new-price .price-unit {
+            font-size: 14px;
+            font-size: 1.8vh;
+        }
+
+        /* ============================================================
+           MEGA СЛАЙД (без анімацій картинок/бейджа/ціни)
+           ============================================================ */
+        .phase-promo.mega-mode .random-main { padding: 0; }
+        .phase-promo.mega-mode .random-container { max-width: none; }
+
+        .mega-slide {
+            display: table;
+            table-layout: fixed;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            background-color: #ffa800;
+            background-image: -webkit-linear-gradient(315deg, #FFC91A 0%, #FFA800 55%, #E68400 100%);
+            background-image: linear-gradient(135deg, #FFC91A 0%, #FFA800 55%, #E68400 100%);
+        }
+        .mega-left {
+            display: table-cell;
+            vertical-align: middle;
+            text-align: center;
+            width: 50%;
+            height: 100%;
+            padding: 3vh 2vw;
+            position: relative;
+            z-index: 2;
+        }
+        .mega-product-area {
+            display: inline-block;
+            width: 76vh;
+            max-width: 92%;
+            height: 76vh;
+            position: relative;
+        }
+        .mega-product-wrap {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        .mega-product-square {
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            -webkit-border-radius: 26px;
+            border-radius: 26px;
+            padding: 4%;
+            position: relative;
+            line-height: 68vh;
+            text-align: center;
+            -webkit-box-shadow: 0 20px 60px rgba(120, 60, 0, 0.4), 0 8px 25px rgba(0, 0, 0, 0.25);
+            box-shadow: 0 20px 60px rgba(120, 60, 0, 0.4), 0 8px 25px rgba(0, 0, 0, 0.25);
+        }
+        .mega-product-img {
+            width: auto;
+            height: auto;
+            max-width: 96%;
+            max-height: 66vh;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .mega-discount-badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            display: inline-block;
+            background-color: #FF0A00;
+            color: #ffffff;
+            padding: 1.1vh 2.2vw;
+            -webkit-border-radius: 60px;
+            border-radius: 60px;
+            font-size: 30px;
+            font-size: 3.4vh;
+            font-weight: 900;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            z-index: 20;
+            -webkit-box-shadow: 0 12px 32px rgba(200, 0, 0, 0.7), 0 5px 14px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 12px 32px rgba(200, 0, 0, 0.7), 0 5px 14px rgba(0, 0, 0, 0.35);
+        }
+        .mega-discount-badge .label {
+            font-size: 0.58em;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            opacity: 0.95;
+            padding-left: 0.4em;
+        }
+        .mega-right {
+            display: table-cell;
+            vertical-align: middle;
+            width: 50%;
+            height: 100%;
+            padding: 3vh 3vw 5vh 1.5vw;
+            position: relative;
+            z-index: 2;
+            text-align: left;
+        }
+        .mega-top {
+            margin-bottom: 3vh;
+            overflow: hidden;
+        }
+        .mega-title {
+            font-size: 86px;
+            font-size: 7.5vw;
+            font-weight: 900;
+            line-height: 0.95;
+            letter-spacing: 0.01em;
+            text-transform: uppercase;
+            color: #ffffff;
+            white-space: nowrap;
+            text-shadow: 0 8px 26px rgba(100, 40, 0, 0.8), 0 3px 8px rgba(0, 0, 0, 0.55);
+        }
+        .mega-manufacturer {
+            font-size: 18px;
+            font-size: 1.9vh;
+            font-weight: 700;
+            letter-spacing: 0.26em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.92);
+            text-shadow: 0 2px 6px rgba(80, 30, 0, 0.75);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-top: 1vh;
+        }
+        .mega-name {
+            font-size: 60px;
+            font-size: 7.5vh;
+            font-weight: 700;
+            line-height: 1.02;
+            color: #ffffff;
+            text-shadow: 0 3px 10px rgba(80, 30, 0, 0.75);
+            max-height: 24vh;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+            margin-top: 1vh;
+        }
+        .mega-bottom { position: relative; }
+        .mega-old-price {
+            font-size: 50px;
+            font-size: 6.5vh;
+            font-weight: 600;
+            color: rgba(80, 30, 0, 0.65);
+            text-decoration: line-through;
+            letter-spacing: 0.01em;
+            line-height: 1;
+            white-space: nowrap;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.4);
+            margin-bottom: 1vh;
+        }
+        .mega-new-price {
+            display: inline-block;
+            line-height: 0.85;
+            color: #FF0A00;
+            white-space: nowrap;
+        }
+        .mega-price-int {
+            display: inline-block;
+            vertical-align: top;
+            font-size: 190px;
+            font-size: 16vw;
+            font-weight: 900;
+            letter-spacing: -0.055em;
+            -webkit-text-stroke: 3px #ffffff;
+            text-shadow:
+                -2px -2px 0 #fff,  2px -2px 0 #fff,
+                -2px  2px 0 #fff,  2px  2px 0 #fff,
+                 0   -2px 0 #fff,  0    2px 0 #fff,
+                -2px  0   0 #fff,  2px  0   0 #fff,
+                0 4px 14px rgba(200, 0, 0, 0.6);
+        }
+        .mega-price-cents-wrap {
+            display: inline-block;
+            vertical-align: top;
+            padding-top: 1.6vh;
+            padding-left: 0.4vw;
+        }
+        .mega-price-cents {
+            display: block;
+            font-size: 80px;
+            font-size: 6.5vw;
+            font-weight: 800;
+            line-height: 1;
+            -webkit-text-stroke: 2px #ffffff;
+            text-shadow:
+                -2px -2px 0 #fff,  2px -2px 0 #fff,
+                -2px  2px 0 #fff,  2px  2px 0 #fff,
+                 0   -2px 0 #fff,  0    2px 0 #fff,
+                -2px  0   0 #fff,  2px  0   0 #fff,
+                0 3px 10px rgba(200, 0, 0, 0.55);
+        }
+        .mega-price-unit {
+            display: block;
+            font-size: 18px;
+            font-size: 1.9vh;
+            font-weight: 800;
+            color: #d40000;
+            margin-top: 0.6vh;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-shadow:
+                -1px -1px 0 #fff,  1px -1px 0 #fff,
+                -1px  1px 0 #fff,  1px  1px 0 #fff,
+                 0 -1px 0 #fff,  0 1px 0 #fff,
+                -1px  0 0 #fff,  1px 0 0 #fff;
+        }
+
+        .fullscreen-hint {
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            -webkit-transform: translateX(-50%);
+            transform: translateX(-50%);
+            background-color: rgba(44, 62, 80, 0.9);
+            color: #ffffff;
+            padding: 8px 18px;
+            -webkit-border-radius: 30px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 500;
+            z-index: 9999;
+            white-space: nowrap;
+            -webkit-box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            pointer-events: none;
+        }
+        .fullscreen-hint.hidden { display: none; }
+        .fullscreen-hint svg { width: 14px; height: 14px; vertical-align: middle; margin-right: 6px; }
+
+        /* ============================================================
+           ФАЗА 3: КАВ'ЯРНЯ-МЕНЮ (3 колонки, без деформації картинок)
+           ============================================================ */
+        .phase-menu .header-logo {
+            position: fixed;
+            top: 2.5vh;
+            left: 2vw;
+            height: 8vh;
+            width: auto;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .phase-menu .title {
+            position: fixed;
+            top: 2vh;
+            left: 50%;
+            -webkit-transform: translateX(-50%);
+            transform: translateX(-50%);
+            z-index: 10;
+            pointer-events: none;
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 48px;
+            font-size: 6.5vh;
+            text-transform: uppercase;
+            color: #f5ebe0;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+            white-space: nowrap;
+        }
+        .phase-menu .title span {
+            display: inline-block;
+            padding-left: 0.25em;
+            letter-spacing: 0.25em;
+        }
+        .phase-menu .main-container {
+            position: absolute;
+            top: 13vh;
+            right: 4vw;
+            bottom: 3vh;
+            left: 4vw;
+            overflow: hidden;
+        }
+        .phase-menu .menu-grid {
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            font-size: 0;
+        }
+        .menu-card {
+            display: inline-block;
+            vertical-align: top;
+            width: 31%;
+            height: 30.5%;
+            margin: 0 1% 1.8%;
+            font-size: 16px;
+            position: relative;
+            background-color: #ffffff;
+            -webkit-border-radius: 18px;
+            border-radius: 18px;
+            -webkit-box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+        .card-img-wrapper {
+            position: relative;
+            width: 100%;
+            height: 76%;
+            line-height: 17vh;
+            background-color: #f8f9fa;
+            text-align: center;
+            padding: 1vh 1vw;
+            overflow: hidden;
+        }
+        .card-img {
+            width: auto;
+            height: auto;
+            max-width: 96%;
+            max-height: 16vh;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .card-price {
+            position: absolute;
+            top: 1vh;
+            right: 1vh;
+            background-color: #3a241f;
+            background-image: -webkit-linear-gradient(315deg, #4e342e, #2b1a16);
+            background-image: linear-gradient(135deg, #4e342e, #2b1a16);
+            color: #ffd97a;
+            font-size: 26px;
+            font-size: 3.6vh;
+            font-weight: 800;
+            line-height: 1;
+            padding: 0.8vh 1.4vh;
+            -webkit-border-radius: 40px;
+            border-radius: 40px;
+            border: 2px solid #d4af37;
+            -webkit-box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+            white-space: nowrap;
+        }
+        .card-info {
+            height: 24%;
+            padding: 0.8vh 1vw;
+            text-align: center;
+            overflow: hidden;
+        }
+        .card-title {
+            font-size: 18px;
+            font-size: 2.1vh;
+            font-weight: 800;
+            color: #2c3e50;
+            line-height: 1.2;
+        }
+
+        /* ============================================================
+           ОВЕРЛЕЙ "ХВИЛИНА МОВЧАННЯ"
+           ============================================================ */
+        .silence-overlay {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 99999;
+            background-color: #090502;
+            background-image: -webkit-radial-gradient(center, ellipse cover, #1a0f08 0%, #000000 100%);
+            background-image: radial-gradient(ellipse at center, #1a0f08 0%, #000000 100%);
+            display: none;
+            color: #ffffff;
+            font-family: 'Montserrat', Arial, sans-serif;
+            text-align: center;
+        }
+        .silence-overlay.active { display: table; }
+        .silence-inner {
+            display: table-cell;
+            vertical-align: middle;
+            padding: 4vh 4vw;
+            width: 100%;
+        }
+        .silence-day {
+            font-size: 38px;
+            font-size: 4.8vh;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #f5ebe0;
+            line-height: 1.25;
+            text-shadow: 0 4px 24px rgba(0, 0, 0, 0.8);
+            margin-bottom: 2vh;
+        }
+        .silence-badge {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 240px;
+            font-size: 34vh;
+            font-weight: 700;
+            color: #ffd97a;
+            line-height: 0.9;
+            text-shadow: 0 0 60px rgba(212, 175, 55, 0.7), 0 4px 20px rgba(0, 0, 0, 0.6);
+            margin-bottom: 2vh;
+        }
+        .silence-title {
+            font-size: 38px;
+            font-size: 4.8vh;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #f5ebe0;
+            line-height: 1.25;
+            text-shadow: 0 4px 24px rgba(0, 0, 0, 0.8);
+            margin-bottom: 1.5vh;
+        }
+        .silence-subtitle {
+            font-size: 20px;
+            font-size: 2.2vh;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #a8a8a8;
+            margin-bottom: 3vh;
+        }
+        .silence-progress {
+            width: 64%;
+            max-width: 780px;
+            height: 6px;
+            margin: 0 auto 2vh;
+            background-color: rgba(255, 217, 122, 0.15);
+            -webkit-border-radius: 3px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .silence-progress-bar {
+            height: 100%;
+            width: 100%;
+            background-color: #ffd97a;
+            background-image: -webkit-linear-gradient(left, #d4af37, #ffd97a);
+            background-image: linear-gradient(90deg, #d4af37, #ffd97a);
+            -webkit-border-radius: 3px;
+            border-radius: 3px;
+            -webkit-transform-origin: left center;
+            transform-origin: left center;
+        }
+        @-webkit-keyframes silenceProgress {
+            from { -webkit-transform: scaleX(1); }
+            to   { -webkit-transform: scaleX(0); }
+        }
+        @keyframes silenceProgress {
+            from { transform: scaleX(1); }
+            to   { transform: scaleX(0); }
+        }
+        .silence-countdown {
+            font-size: 16px;
+            font-size: 1.8vh;
+            font-weight: 700;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: #888888;
+        }
+        .silence-countdown span { color: #ffd97a; font-size: 1.4em; }
+
+        /* ============================================================
+           ІНДИКАТОР СТАНУ ІНТЕРНЕТУ
+           ============================================================ */
+        .net-status {
+            position: fixed;
+            left: 10px;
+            bottom: 6px;
+            z-index: 100000;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1;
+            padding: 4px 8px;
+            -webkit-border-radius: 10px;
+            border-radius: 10px;
+            background-color: rgba(0, 0, 0, 0.45);
+            pointer-events: none;
+        }
+        .net-status.online  { color: #2ecc40; }
+        .net-status.offline { color: #ff3b30; }
+
+        /* ============================================================
+           БАНЕР «ВМІСТ ОНОВЛЕНО АВТОМАТИЧНО» (без анімації появи)
+           ============================================================ */
+        .update-banner {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            -webkit-transform: translate(-50%, -50%);
+            transform: translate(-50%, -50%);
+            z-index: 99998;
+            display: none;
+            width: 84%;
+            max-width: 1200px;
+            text-align: center;
+            background-color: #169031;
+            background-image: -webkit-linear-gradient(315deg, #1faa3c, #0e7a26);
+            background-image: linear-gradient(135deg, #1faa3c, #0e7a26);
+            color: #ffffff;
+            font-size: 54px;
+            font-size: 6.5vh;
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            padding: 3vh 4vw;
+            -webkit-border-radius: 24px;
+            border-radius: 24px;
+            border: 4px solid #ffffff;
+            -webkit-box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+            text-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+            pointer-events: none;
+        }
+        .update-banner.active { display: block; }
+
+        /* ============================================================
+           СУЧАСНІ БРАУЗЕРИ (Grid + Flex + object-fit)
+           Старі Smart TV цей блок просто ігнорують і працюють по базовому CSS вище
+           ============================================================ */
+        @supports (display: grid) and (object-fit: contain) {
+            .phase.active {
+                display: flex;
+                flex-direction: column;
+            }
+            .promo-header {
+                position: relative;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                height: auto;
+                gap: clamp(10px, 1.5vh, 20px);
+                padding: clamp(8px, 1.2vh, 14px) clamp(20px, 2.5vw, 40px);
+                flex-shrink: 0;
+            }
+            .promo-header-cell { display: block; width: auto; }
+            .random-main {
+                position: relative;
+                top: auto;
+                right: auto;
+                bottom: auto;
+                left: auto;
+                flex: 1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: clamp(6px, 1vh, 16px) clamp(14px, 1.8vw, 32px) clamp(8px, 1.2vh, 20px);
+            }
+            .random-container {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .mode-single {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: clamp(14px, 2.5vh, 36px);
+                align-items: center;
+            }
+            .mode-single .img-wrap,
+            .mode-single .info {
+                display: flex;
+                width: auto;
+                padding: 0;
+            }
+            .mode-single .img-wrap {
+                align-items: center;
+                justify-content: center;
+                height: 100%;
+                max-height: 100%;
+                aspect-ratio: 1 / 1;
+            }
+            .mode-single .img-wrap img.main-img {
+                width: 100%;
+                height: 100%;
+                max-width: 100%;
+                max-height: 100%;
+                object-fit: contain;
+            }
+            .mode-single .info {
+                flex-direction: column;
+                justify-content: center;
+                gap: clamp(4px, 0.8vh, 12px);
+            }
+            .mode-double {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: clamp(10px, 1.8vh, 24px);
+                white-space: normal;
+            }
+            .double-card {
+                display: grid;
+                grid-template-rows: 1.15fr 1fr;
+                width: auto;
+                margin-left: 0 !important;
+                gap: clamp(6px, 1vh, 14px);
+                align-items: center;
+            }
+            .double-card .img-wrap {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 100%;
+                line-height: normal;
+                min-height: 0;
+            }
+            .double-card .img-wrap img.main-img {
+                width: 100%;
+                height: 100%;
+                max-width: 100%;
+                max-height: 100%;
+                object-fit: contain;
+            }
+            .double-card .info {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                height: auto;
+            }
+            .mode-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: 1fr 1fr;
+                gap: clamp(8px, 1.2vh, 16px);
+            }
+            .grid-card {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: clamp(6px, 0.9vw, 14px);
+                align-items: center;
+                width: auto;
+                height: auto;
+                margin: 0 !important;
+                white-space: normal;
+            }
+            .grid-card .img-wrap {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: auto;
+                height: 100%;
+                line-height: normal;
+                padding: 2px;
+                aspect-ratio: 1 / 1;
+            }
+            .grid-card .img-wrap img.main-img {
+                width: 100%;
+                height: 100%;
+                max-width: 100%;
+                max-height: 100%;
+                object-fit: contain;
+            }
+            .grid-card .info {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                width: auto;
+                padding: 0;
+            }
+            .mega-slide {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+            .mega-left,
+            .mega-right {
+                display: flex;
+                width: auto;
+            }
+            .mega-left { align-items: center; justify-content: center; }
+            .mega-product-area { width: min(96%, 96vh); height: auto; aspect-ratio: 1 / 1; }
+            .mega-product-square { display: flex; align-items: center; justify-content: center; line-height: normal; }
+            .mega-product-img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
+            .mega-right { flex-direction: column; justify-content: center; }
+            .phase-menu .menu-grid {
+                display: grid;
+                grid-template-columns: repeat(6, 1fr);
+                grid-auto-rows: 1fr;
+                gap: 2.2vh 2.2vw;
+            }
+            .menu-card {
+                grid-column: span 2;
+                width: auto;
+                height: 100%;
+                margin: 0;
+                display: flex;
+                flex-direction: column;
+            }
+            .menu-card.center-single     { grid-column: 3 / span 2; }
+            .menu-card.center-pair-left  { grid-column: 2 / span 2; }
+            .menu-card.center-pair-right { grid-column: 4 / span 2; }
+            .card-img-wrapper {
+                flex: 1 1 auto;
+                height: auto;
+                line-height: normal;
+                min-height: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .card-img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
+            .card-info {
+                flex: 0 0 auto;
+                height: auto;
+                padding: 1.4vh 1.2vw 2vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .fullscreen-hint { display: none; }
+            .promo-header-left { width: 50%; }
+            .promo-header-center { width: 20%; }
+            .promo-header-right { width: 30%; }
+            .promo-logo-text { font-size: 16px; }
+            .promo-dates { font-size: 11px; padding: 4px 8px; }
+            .promo-clock-time { font-size: 18px; }
+            .menu-card { width: 47%; height: 22%; }
+        }
+    </style>
+    <link rel="stylesheet" href="./newyear1.css">
+</head>
+<body>
+
+    <!-- ІНДИКАТОР ІНТЕРНЕТУ -->
+    <div class="net-status online" id="netStatus">Інтернет з'єднання стабільне</div>
+
+    <!-- НАПИС ПРО АВТООНОВЛЕННЯ (показується 1 хв після оновлення) -->
+    <div class="update-banner" id="updateBanner">Вміст оновлено автоматично</div>
+
+    <!-- ФАЗА 1: ПРОМО -->
+    <div class="phase phase-promo" id="phasePromo">
+        <header class="promo-header">
+            <div class="promo-header-cell promo-header-left">
+                <div class="promo-logo">
+                    <img src="./image_site/_22.png" alt="Логотип" onerror="this.style.display='none';">
+                    <div class="promo-logo-text">Смачні ціни</div>
+                </div>
+            </div>
+
+            <!-- ГОДИННИК (тільки ГГ:ХХ) -->
+            <div class="promo-header-cell promo-header-center">
+                <div class="promo-clock">
+                    <div class="promo-clock-time" id="clockTime">--:--</div>
+                </div>
+            </div>
+
+            <div class="promo-header-cell promo-header-right">
+                <div class="promo-dates" id="promoDates">Акційна пропозиція діє...</div>
+            </div>
+        </header>
+
+        <main class="random-main">
+            <div class="random-container" id="randomContainer">
+                <p class="random-loading">Завантаження...</p>
+            </div>
+        </main>
+
+        <div class="fullscreen-hint" id="fullscreenHint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+            </svg>
+            <span>Клікніть будь-де для повного екрану</span>
+        </div>
+    </div>
+
+    <!-- ФАЗА 3: КАВ'ЯРНЯ-МЕНЮ -->
+    <div class="phase phase-menu" id="phaseMenu">
+        <img src="./image_site/0.png" alt="Логотип" class="header-logo" onerror="this.style.display='none';">
+        <h1 class="title"><span>МЕНЮ</span></h1>
+        <main class="main-container">
+            <div class="menu-grid" id="menuGrid"></div>
+        </main>
+    </div>
+
+    <!-- ОВЕРЛЕЙ: ХВИЛИНА МОВЧАННЯ -->
+    <div class="silence-overlay" id="silenceOverlay">
+        <div class="silence-inner">
+            <div class="silence-day" id="silenceDay">1-й день війни</div>
+            <div class="silence-badge">09:00</div>
+            <div class="silence-title">Національна хвилина мовчання</div>
+            <div class="silence-subtitle">Схилімо голови у скорботі</div>
+            <div class="silence-progress">
+                <div class="silence-progress-bar" id="silenceBar"></div>
+            </div>
+            <div class="silence-countdown"><span id="silenceSeconds">300</span> секунд</div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        'use strict';
+
+        /* ============================================================
+           ДОПОМІЖНІ ФУНКЦІЇ ДЛЯ СТАРИХ БРАУЗЕРІВ (ES5)
+           ============================================================ */
+        function pad2(n) {
+            var s = String(n);
+            return s.length < 2 ? '0' + s : s;
+        }
+
+        function strContains(str, sub) {
+            return String(str || '').indexOf(sub) !== -1;
+        }
+
+        function hasClass(el, cls) {
+            if (!el) return false;
+            return (' ' + el.className + ' ').indexOf(' ' + cls + ' ') !== -1;
+        }
+
+        function addClass(el, cls) {
+            if (!el || hasClass(el, cls)) return;
+            el.className = el.className ? (el.className + ' ' + cls) : cls;
+        }
+
+        function removeClass(el, cls) {
+            if (!el) return;
+            var re = new RegExp('(^|\\s)' + cls + '(\\s|$)', 'g');
+            el.className = el.className.replace(re, ' ').replace(/^\s+|\s+$/g, '').replace(/\s+/g, ' ');
+        }
+
+        function toggleClass(el, cls, force) {
+            if (!el) return;
+            if (force) addClass(el, cls);
+            else removeClass(el, cls);
+        }
+
+        function addOnce(target, type, fn) {
+            if (!target || !target.addEventListener) return;
+            var wrapper = function (e) {
+                target.removeEventListener(type, wrapper, false);
+                fn(e);
+            };
+            target.addEventListener(type, wrapper, false);
+        }
+
+        function removeEl(el) {
+            if (el && el.parentNode) {
+                el.parentNode.removeChild(el);
+            }
+        }
+
+        function queryAll(selector, root) {
+            var ctx = root || document;
+            var list = ctx.querySelectorAll(selector);
+            var arr = [];
+            for (var i = 0; i < list.length; i++) {
+                arr.push(list[i]);
+            }
+            return arr;
+        }
+
+        function safePlay(mediaEl, onFail) {
+            if (!mediaEl || typeof mediaEl.play !== 'function') return;
+            try {
+                var p = mediaEl.play();
+                if (p && typeof p['catch'] === 'function') {
+                    p['catch'](function () {
+                        if (typeof onFail === 'function') onFail();
+                    });
+                }
+            } catch (e) {
+                if (typeof onFail === 'function') onFail();
+            }
+        }
+
+        function xhrRequest(url, options, callback) {
+            options = options || {};
+            var method = options.method || 'GET';
+            var timeoutMs = options.timeout || 10000;
+            var xhr;
+            try {
+                xhr = new XMLHttpRequest();
+            } catch (e) {
+                callback(new Error('XHR unsupported'), null);
+                return;
+            }
+
+            var done = false;
+            var timer = setTimeout(function () {
+                if (done) return;
+                done = true;
+                try { xhr.abort(); } catch (e) {}
+                callback(new Error('Timeout'), null);
+            }, timeoutMs);
+
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState !== 4 || done) return;
+                done = true;
+                clearTimeout(timer);
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    callback(null, xhr);
+                } else {
+                    callback(new Error('HTTP ' + xhr.status), xhr);
+                }
+            };
+
+            xhr.onerror = function () {
+                if (done) return;
+                done = true;
+                clearTimeout(timer);
+                callback(new Error('Network error'), xhr);
+            };
+
+            try {
+                xhr.open(method, url, true);
+                try { xhr.setRequestHeader('Cache-Control', 'no-cache'); } catch (e) {}
+                xhr.send(null);
+            } catch (e) {
+                if (!done) {
+                    done = true;
+                    clearTimeout(timer);
+                    callback(e, null);
+                }
+            }
+        }
+
+        /* ============================================================
+           КОНСТАНТИ ТА СТАН
+           ============================================================ */
+        var MY_GEN = window.__gen = (window.__gen || 0) + 1;
+
+        var PLACEHOLDER = './images/0.png';
+        var KYIV_TZ = 'Europe/Kyiv';
+
+        var PHASE_PROMO  = 'promo';
+        var PHASE_MENU   = 'menu';
+
+        var PROMO_SEQUENCE = [
+            'single', 'double', 'grid', 'pair', 'singleBest',
+            'single', 'single', 'doubleRandom', 'doubleRandom',
+            'mega'
+        ];
+
+        var PROMO_SLIDE_DURATION = 10000;
+        var PROMO_TOTAL_SLIDES   = PROMO_SEQUENCE.length;
+        var MENU_DURATION        = 20000;
+
+        var SILENCE_START_HOUR   = 8;
+        var SILENCE_START_MINUTE = 58;
+        var SILENCE_DURATION_MS  = 300000;
+
+        var UPDATE_CHECK_INTERVAL = 60000;
+        var UPDATE_BANNER_MS      = 60000;
+        var UPDATE_MAX_WAIT_MS    = 300000;
+        var UPDATE_FLAG_KEY       = 'randomnew_updated_at';
+
+        var currentPhase = null;
+        var promoSlideIndex = 0;
+
+        var allItems    = [];
+        var bestItems   = [];
+        var coffeeItems = [];
+        var dataLoaded  = false;
+        var dataError   = false;
+
+        var usedIds = {};
+        var lastSingleId = null;
+
+        var promoRotationId       = null;
+        var menuExitTimeout       = null;
+
+        var updateBaseline = null;
+        var pendingReload  = false;
+        var pendingSince   = 0;
+        var swapping       = false;
+
+        var imgUrlMap = {};
+        var preparedSlides = {};
+        var preloadHold = [];
+
+        /* ============================================================
+           РОБОТА З ВИКОРИСТАНИМИ ID (замість Set / Map)
+           ============================================================ */
+        function markIdUsed(id) {
+            usedIds['id_' + id] = true;
+        }
+        function isIdUsed(id) {
+            return !!usedIds['id_' + id];
+        }
+        function clearUsedIds() {
+            usedIds = {};
+        }
+
+        function preloadImage(item) {
+            if (!item || !item.image) return;
+            var url = noCache(item.image);
+            imgUrlMap['id_' + item.id] = url;
+            try {
+                var img = new Image();
+                preloadHold.push(img);
+                if (preloadHold.length > 40) preloadHold.shift();
+                img.src = url;
+            } catch (e) {}
+        }
+
+        function imgFor(item) {
+            return imgUrlMap['id_' + item.id] || noCache(item.image);
+        }
+
+        function pickForMode(mode) {
+            var items = [];
+            var it;
+            if (mode === 'single') {
+                it = pickSingleForPromo();
+                if (it) items = [it];
+            } else if (mode === 'double') {
+                items = pickSameCategory2();
+            } else if (mode === 'grid') {
+                items = pickSameCategory4();
+            } else if (mode === 'pair') {
+                items = pickPairSameNameOrManufacturer();
+            } else if (mode === 'singleBest') {
+                it = pickSingleBest() || pickSingleForPromo();
+                if (it) items = [it];
+            } else if (mode === 'doubleRandom') {
+                items = pickRandom2();
+            } else if (mode === 'mega') {
+                it = pickMegaItem();
+                if (it) items = [it];
+            }
+            return items || [];
+        }
+
+        function prepareSlide(index) {
+            if (index >= PROMO_TOTAL_SLIDES) return;
+            if (!dataLoaded || dataError) return;
+            if (preparedSlides[index]) return;
+            var items = pickForMode(PROMO_SEQUENCE[index]);
+            if (!items.length) return;
+            for (var i = 0; i < items.length; i++) {
+                preloadImage(items[i]);
+            }
+            preparedSlides[index] = items;
+        }
+
+        function preloadMenuImages() {
+            for (var i = 0; i < coffeeItems.length; i++) {
+                preloadImage(coffeeItems[i]);
+            }
+        }
+
+        /* ============================================================
+           ЧАС ПО КИЄВУ (з точним фолбеком літнього/зимового часу)
+           ============================================================ */
+        function lastSundayUtcDay(year, monthIndex) {
+            var lastDay = new Date(Date.UTC(year, monthIndex + 1, 0));
+            var dayOfWeek = lastDay.getUTCDay();
+            return lastDay.getUTCDate() - dayOfWeek;
+        }
+
+        function getKyivOffsetHoursFallback(date) {
+            var y = date.getUTCFullYear();
+            var marchSun = lastSundayUtcDay(y, 2);
+            var octSun = lastSundayUtcDay(y, 9);
+            var dstStart = Date.UTC(y, 2, marchSun, 1, 0, 0);
+            var dstEnd = Date.UTC(y, 9, octSun, 1, 0, 0);
+            var t = date.getTime();
+            if (t >= dstStart && t < dstEnd) return 3;
+            return 2;
+        }
+
+        function getKyivParts(date) {
+            date = date || new Date();
+            try {
+                if (window.Intl && Intl.DateTimeFormat) {
+                    var fmt = new Intl.DateTimeFormat('en-GB', {
+                        timeZone: KYIV_TZ,
+                        year: 'numeric', month: '2-digit', day: '2-digit',
+                        hour: '2-digit', minute: '2-digit', second: '2-digit',
+                        hour12: false
+                    });
+                    if (typeof fmt.formatToParts === 'function') {
+                        var parts = fmt.formatToParts(date);
+                        var map = {};
+                        for (var i = 0; i < parts.length; i++) {
+                            map[parts[i].type] = parts[i].value;
+                        }
+                        return {
+                            year:   parseInt(map.year || '0', 10),
+                            month:  parseInt(map.month || '0', 10),
+                            day:    parseInt(map.day || '0', 10),
+                            hour:   parseInt(map.hour || '0', 10) % 24,
+                            minute: parseInt(map.minute || '0', 10),
+                            second: parseInt(map.second || '0', 10)
+                        };
+                    }
+                }
+            } catch (e) {}
+
+            // Чистий JS фолбек для старих Smart TV без Intl.formatToParts
+            var off = getKyivOffsetHoursFallback(date);
+            var shifted = new Date(date.getTime() + off * 3600000);
+            return {
+                year:   shifted.getUTCFullYear(),
+                month:  shifted.getUTCMonth() + 1,
+                day:    shifted.getUTCDate(),
+                hour:   shifted.getUTCHours(),
+                minute: shifted.getUTCMinutes(),
+                second: shifted.getUTCSeconds()
+            };
+        }
+
+        function getKyivOffsetHours(date) {
+            date = date || new Date();
+            var k = getKyivParts(date);
+            var asUTC = Date.UTC(k.year, k.month - 1, k.day, k.hour, k.minute, k.second);
+            return Math.round((asUTC - date.getTime()) / 3600000);
+        }
+
+        function getWarDay() {
+            var k = getKyivParts();
+            var today = Date.UTC(k.year, k.month - 1, k.day);
+            var start = Date.UTC(2022, 1, 24);
+            return Math.floor((today - start) / 86400000) + 1;
+        }
+
+        var lastClockStr = '';
+
+        function updateClock() {
+            var k = getKyivParts();
+            var timeStr = pad2(k.hour) + ':' + pad2(k.minute);
+
+            if (timeStr !== lastClockStr) {
+                lastClockStr = timeStr;
+                var timeEl = document.getElementById('clockTime');
+                if (timeEl) timeEl.textContent = timeStr;
+            }
+        }
+
+        function tickClock() {
+            updateClock();
+            var now = new Date();
+            var k = getKyivParts(now);
+            var msToNextMinute = (60 - k.second) * 1000 - now.getMilliseconds();
+            setTimeout(tickClock, Math.max(500, msToNextMinute));
+        }
+
+        /* ============================================================
+           ХВИЛИНА МОВЧАННЯ
+           ============================================================ */
+        function msUntilNextSilenceStart() {
+            var now = new Date();
+            var k = getKyivParts(now);
+            var offset = getKyivOffsetHours(now);
+
+            var targetMs = Date.UTC(
+                k.year, k.month - 1, k.day,
+                SILENCE_START_HOUR, SILENCE_START_MINUTE, 0
+            ) - offset * 3600000;
+
+            var kTarget = getKyivParts(new Date(targetMs));
+            if (kTarget.hour !== SILENCE_START_HOUR || kTarget.minute !== SILENCE_START_MINUTE) {
+                var adjs = [-3600000, 3600000];
+                for (var i = 0; i < adjs.length; i++) {
+                    var t = getKyivParts(new Date(targetMs + adjs[i]));
+                    if (t.hour === SILENCE_START_HOUR && t.minute === SILENCE_START_MINUTE) {
+                        targetMs += adjs[i];
+                        break;
+                    }
+                }
+            }
+
+            var diff = targetMs - now.getTime();
+            if (diff <= 0) diff += 24 * 3600000;
+            return diff;
+        }
+
+        function showSilence(durationMs) {
+            var overlay = document.getElementById('silenceOverlay');
+            if (!overlay) return;
+
+            var secondsEl = document.getElementById('silenceSeconds');
+            var barEl = document.getElementById('silenceBar');
+            var dayEl = document.getElementById('silenceDay');
+
+            if (dayEl) dayEl.textContent = getWarDay() + '-й день війни';
+
+            var remaining = Math.ceil(durationMs / 1000);
+            if (secondsEl) secondsEl.textContent = Math.max(0, remaining);
+
+            if (barEl) {
+                barEl.style.webkitAnimation = 'none';
+                barEl.style.animation = 'none';
+                void barEl.offsetWidth;
+                var sec = (durationMs / 1000) + 's';
+                barEl.style.webkitAnimation = 'silenceProgress ' + sec + ' linear forwards';
+                barEl.style.animation = 'silenceProgress ' + sec + ' linear forwards';
+            }
+
+            addClass(overlay, 'active');
+
+            var tickId = setInterval(function () {
+                remaining--;
+                if (secondsEl) secondsEl.textContent = Math.max(0, remaining);
+                if (remaining <= 0) {
+                    clearInterval(tickId);
+                    removeClass(overlay, 'active');
+                }
+            }, 1000);
+        }
+
+        function scheduleNextSilence() {
+            var ms = msUntilNextSilenceStart();
+            setTimeout(function () {
+                showSilence(SILENCE_DURATION_MS);
+                scheduleNextSilence();
+            }, ms);
+        }
+
+        function initSilence() {
+            var k = getKyivParts();
+            var nowMin = k.hour * 60 + k.minute;
+            var startMin = SILENCE_START_HOUR * 60 + SILENCE_START_MINUTE;
+            var endMin = startMin + Math.round(SILENCE_DURATION_MS / 60000);
+
+            if (nowMin >= startMin && nowMin < endMin) {
+                var elapsedMs = (nowMin - startMin) * 60000 + k.second * 1000;
+                var remaining = SILENCE_DURATION_MS - elapsedMs;
+                if (remaining > 0) showSilence(remaining);
+            }
+            scheduleNextSilence();
+        }
+
+        function noCache(url) {
+            var sep = strContains(url, '?') ? '&' : '?';
+            return url + sep + 't=' + new Date().getTime();
+        }
+
+        function isDesktop() { return (window.innerWidth || document.documentElement.clientWidth || 1280) > 900; }
+
+        function formatDates() {
+            var now = new Date();
+            var y = now.getFullYear();
+            var m = now.getMonth();
+            var start = new Date(y, m, 1);
+            var end = new Date(y, m + 1, 0);
+            function fmt(d) {
+                return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear();
+            }
+            return 'з ' + fmt(start) + ' - ' + fmt(end);
+        }
+
+        function shuffle(arr) {
+            var a = arr.slice(0);
+            for (var i = a.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var tmp = a[i];
+                a[i] = a[j];
+                a[j] = tmp;
+            }
+            return a;
+        }
+
+        function priceParts(raw) {
+            var val = (raw !== null && raw !== undefined) ? raw : 0;
+            var num = Number(val);
+            if (isNaN(num)) num = 0;
+            var intPart = Math.floor(num);
+            var cents = pad2(Math.round((num - intPart) * 100));
+            return { intPart: intPart, cents: cents };
+        }
+
+        function isChampagneFraGuli(item) {
+            var name = (item.name || '').toLowerCase();
+            var man  = (item.manufacturer || '').toLowerCase();
+            var both = name + ' ' + man;
+            if (strContains(both, 'шампанськ')) return true;
+            if (strContains(both, 'фра') && strContains(both, 'гулі')) return true;
+            if (strContains(both, 'fra') && strContains(both, 'guli')) return true;
+            if (strContains(both, 'fra') && strContains(both, 'gouli')) return true;
+            return false;
+        }
+
+        function markUsed(items) {
+            for (var i = 0; i < items.length; i++) {
+                markIdUsed(items[i].id);
+            }
+        }
+
+        function filterUnused(arr) {
+            var out = [];
+            for (var i = 0; i < arr.length; i++) {
+                if (!isIdUsed(arr[i].id)) out.push(arr[i]);
+            }
+            return out;
+        }
+
+        function filterUsed(arr) {
+            var out = [];
+            for (var i = 0; i < arr.length; i++) {
+                if (isIdUsed(arr[i].id)) out.push(arr[i]);
+            }
+            return out;
+        }
+
+        function pickItemsPreferUnused(pool, count) {
+            if (pool.length === 0) return [];
+
+            var unused = filterUnused(pool);
+            if (unused.length === 0) {
+                clearUsedIds();
+                unused = pool.slice(0);
+            }
+
+            var shuffledUnused = shuffle(unused);
+            var shuffledUsed = shuffle(filterUsed(pool));
+            var picked = [];
+            var i;
+
+            for (i = 0; i < shuffledUnused.length && picked.length < count; i++) {
+                picked.push(shuffledUnused[i]);
+            }
+            for (i = 0; i < shuffledUsed.length && picked.length < count; i++) {
+                picked.push(shuffledUsed[i]);
+            }
+
+            markUsed(picked);
+            return picked;
+        }
+
+        function pickSingleForPromo() {
+            if (allItems.length === 0) return null;
+            var candidates = filterUnused(allItems);
+            if (candidates.length === 0) {
+                clearUsedIds();
+                candidates = allItems.slice(0);
+            }
+            if (candidates.length > 1 && lastSingleId !== null) {
+                var filtered = [];
+                for (var i = 0; i < candidates.length; i++) {
+                    if (candidates[i].id !== lastSingleId) filtered.push(candidates[i]);
+                }
+                if (filtered.length > 0) candidates = filtered;
+            }
+            var item = candidates[Math.floor(Math.random() * candidates.length)];
+            markIdUsed(item.id);
+            lastSingleId = item.id;
+            return item;
+        }
+
+        function pickSingleBest() {
+            if (bestItems.length === 0) return null;
+            var candidates = filterUnused(bestItems);
+            if (candidates.length === 0) candidates = bestItems.slice(0);
+            var item = candidates[Math.floor(Math.random() * candidates.length)];
+            markIdUsed(item.id);
+            return item;
+        }
+
+        function pickSameCategory2() {
+            var groups = {};
+            var i, cat, k;
+            for (i = 0; i < allItems.length; i++) {
+                cat = allItems[i].category || 'Інше';
+                if (!groups[cat]) groups[cat] = [];
+                groups[cat].push(allItems[i]);
+            }
+            var validCats = [];
+            for (k in groups) {
+                if (groups.hasOwnProperty(k) && groups[k].length >= 2) validCats.push(k);
+            }
+            validCats = shuffle(validCats);
+            if (validCats.length === 0) return pickItemsPreferUnused(allItems, 2);
+
+            for (i = 0; i < validCats.length; i++) {
+                var unused = filterUnused(groups[validCats[i]]);
+                if (unused.length >= 2) {
+                    var picked = shuffle(unused).slice(0, 2);
+                    markUsed(picked);
+                    return picked;
+                }
+            }
+            return pickItemsPreferUnused(allItems, 2);
+        }
+
+        function pickSameCategory4() {
+            var groups = {};
+            var i, cat, k;
+            for (i = 0; i < allItems.length; i++) {
+                cat = allItems[i].category || 'Інше';
+                if (!groups[cat]) groups[cat] = [];
+                groups[cat].push(allItems[i]);
+            }
+            var validCats = [];
+            for (k in groups) {
+                if (groups.hasOwnProperty(k) && groups[k].length >= 4) validCats.push(k);
+            }
+            validCats = shuffle(validCats);
+            if (validCats.length === 0) return pickItemsPreferUnused(allItems, 4);
+
+            for (i = 0; i < validCats.length; i++) {
+                var unused = filterUnused(groups[validCats[i]]);
+                if (unused.length >= 4) {
+                    var picked = shuffle(unused).slice(0, 4);
+                    markUsed(picked);
+                    return picked;
+                }
+            }
+            for (i = 0; i < validCats.length; i++) {
+                var picked2 = pickItemsPreferUnused(groups[validCats[i]], 4);
+                if (picked2.length === 4) return picked2;
+            }
+            return pickItemsPreferUnused(allItems, 4);
+        }
+
+        function pickPairSameNameOrManufacturer() {
+            var byName = {};
+            var i, key, k, unused, picked;
+            for (i = 0; i < allItems.length; i++) {
+                key = (allItems[i].name || '').replace(/^\s+|\s+$/g, '').toLowerCase();
+                if (!key) continue;
+                if (!byName[key]) byName[key] = [];
+                byName[key].push(allItems[i]);
+            }
+            var nameGroups = [];
+            for (k in byName) {
+                if (byName.hasOwnProperty(k) && byName[k].length >= 2) nameGroups.push(byName[k]);
+            }
+            nameGroups = shuffle(nameGroups);
+            for (i = 0; i < nameGroups.length; i++) {
+                unused = filterUnused(nameGroups[i]);
+                if (unused.length >= 2) {
+                    picked = shuffle(unused).slice(0, 2);
+                    markUsed(picked);
+                    return picked;
+                }
+            }
+
+            var byMan = {};
+            for (i = 0; i < allItems.length; i++) {
+                key = (allItems[i].manufacturer || '').replace(/^\s+|\s+$/g, '').toLowerCase();
+                if (!key) continue;
+                if (!byMan[key]) byMan[key] = [];
+                byMan[key].push(allItems[i]);
+            }
+            var manGroups = [];
+            for (k in byMan) {
+                if (byMan.hasOwnProperty(k) && byMan[k].length >= 2) manGroups.push(byMan[k]);
+            }
+            manGroups = shuffle(manGroups);
+            for (i = 0; i < manGroups.length; i++) {
+                unused = filterUnused(manGroups[i]);
+                if (unused.length >= 2) {
+                    picked = shuffle(unused).slice(0, 2);
+                    markUsed(picked);
+                    return picked;
+                }
+            }
+            return pickItemsPreferUnused(allItems, 2);
+        }
+
+        function pickRandom2() {
+            return pickItemsPreferUnused(allItems, 2);
+        }
+
+        function pickMegaItem() {
+            var pool = bestItems.length > 0 ? bestItems : allItems;
+            if (pool.length === 0) return null;
+            var candidates = filterUnused(pool);
+            if (candidates.length === 0) {
+                clearUsedIds();
+                candidates = pool.slice(0);
+            }
+            var item = candidates[Math.floor(Math.random() * candidates.length)];
+            markIdUsed(item.id);
+            return item;
+        }
+
+        function isSilenceActive() {
+            var o = document.getElementById('silenceOverlay');
+            return !!(o && hasClass(o, 'active'));
+        }
+
+        /* ============================================================
+           АВТООНОВЛЕННЯ (XHR + без async/await/AbortController)
+           ============================================================ */
+        function simpleHash(str) {
+            var h = 0;
+            for (var i = 0; i < str.length; i++) {
+                h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+            }
+            return String(h) + ':' + str.length;
+        }
+
+        function fetchPageSignature(callback) {
+            xhrRequest(noCache(location.pathname), { method: 'GET', timeout: 8000 }, function (err, xhr) {
+                if (err || !xhr) {
+                    callback(err || new Error('No response'), null);
+                    return;
+                }
+                var etag = '';
+                var lastMod = '';
+                try { etag = xhr.getResponseHeader('ETag') || ''; } catch (e) {}
+                try { lastMod = xhr.getResponseHeader('Last-Modified') || ''; } catch (e) {}
+                if (etag) { callback(null, 'etag:' + etag); return; }
+                if (lastMod) { callback(null, 'lm:' + lastMod); return; }
+                callback(null, 'hash:' + simpleHash(xhr.responseText || ''));
+            });
+        }
+
+        function applyReload() {
+            if (swapping) return;
+            swapping = true;
+            xhrRequest(noCache(location.pathname), { method: 'GET', timeout: 10000 }, function (err, xhr) {
+                if (err || !xhr) {
+                    try { localStorage.setItem(UPDATE_FLAG_KEY, String(new Date().getTime())); } catch (e) {}
+                    location.reload();
+                    return;
+                }
+                try {
+                    var html = xhr.responseText || '';
+                    if (!window.DOMParser) throw new Error('No DOMParser');
+                    var doc = new DOMParser().parseFromString(html, 'text/html');
+                    if (!doc || !doc.body || !doc.head) throw new Error('Bad parse');
+
+                    try { localStorage.setItem(UPDATE_FLAG_KEY, String(new Date().getTime())); } catch (e) {}
+
+                    if (window.__killAll) window.__killAll();
+
+                    var oldStyles = queryAll('style', document.head);
+                    var i;
+                    for (i = 0; i < oldStyles.length; i++) {
+                        removeEl(oldStyles[i]);
+                    }
+                    var newStyles = queryAll('style', doc.head);
+                    for (i = 0; i < newStyles.length; i++) {
+                        var st = document.createElement('style');
+                        st.textContent = newStyles[i].textContent;
+                        document.head.appendChild(st);
+                    }
+
+                    var scripts = queryAll('script', doc.body);
+                    for (i = 0; i < scripts.length; i++) {
+                        removeEl(scripts[i]);
+                    }
+                    document.body.removeAttribute('data-phase');
+                    document.body.innerHTML = doc.body.innerHTML;
+
+                    for (i = 0; i < scripts.length; i++) {
+                        var sc = document.createElement('script');
+                        sc.textContent = scripts[i].textContent;
+                        document.body.appendChild(sc);
+                    }
+                } catch (e) {
+                    try { localStorage.setItem(UPDATE_FLAG_KEY, String(new Date().getTime())); } catch (e2) {}
+                    location.reload();
+                }
+            });
+        }
+
+        function tryReloadIfPending(force) {
+            if (!pendingReload) return false;
+            if (isSilenceActive()) return false;
+            if (force || (new Date().getTime() - pendingSince) >= UPDATE_MAX_WAIT_MS) {
+                applyReload();
+                return true;
+            }
+            return false;
+        }
+
+        function checkForUpdate() {
+            if (MY_GEN !== window.__gen) return;
+            if (pendingReload) {
+                tryReloadIfPending(false);
+                return;
+            }
+            if (navigator.onLine === false) return;
+            fetchPageSignature(function (err, sig) {
+                if (err || MY_GEN !== window.__gen) return;
+                if (updateBaseline === null) {
+                    updateBaseline = sig;
+                    return;
+                }
+                if (sig !== updateBaseline) {
+                    pendingReload = true;
+                    pendingSince = new Date().getTime();
+                    if (currentPhase === PHASE_PROMO && promoSlideIndex === 0) {
+                        tryReloadIfPending(true);
+                    }
+                }
+            });
+        }
+
+        function showUpdateBannerIfNeeded() {
+            try {
+                var ts = parseInt(localStorage.getItem(UPDATE_FLAG_KEY) || '0', 10);
+                if (!ts) return;
+                var elapsed = new Date().getTime() - ts;
+                var left = UPDATE_BANNER_MS - elapsed;
+                var banner = document.getElementById('updateBanner');
+                if (left > 0 && banner) {
+                    addClass(banner, 'active');
+                    setTimeout(function () { removeClass(banner, 'active'); }, left);
+                } else {
+                    localStorage.removeItem(UPDATE_FLAG_KEY);
+                }
+            } catch (e) {}
+        }
+
+        function initAutoUpdate() {
+            showUpdateBannerIfNeeded();
+            checkForUpdate();
+            setInterval(checkForUpdate, UPDATE_CHECK_INTERVAL);
+        }
+
+        /* ============================================================
+           ПЕРЕМИКАННЯ ФАЗ
+           ============================================================ */
+        function clearPhaseTimers() {
+            if (promoRotationId) { clearInterval(promoRotationId); promoRotationId = null; }
+            if (menuExitTimeout) { clearTimeout(menuExitTimeout); menuExitTimeout = null; }
+        }
+
+        function switchToPhase(phase) {
+            if (currentPhase === phase) return;
+
+            clearPhaseTimers();
+
+            if (phase === PHASE_MENU) {
+                prepareSlide(0);
+            }
+
+            var phases = queryAll('.phase');
+            for (var i = 0; i < phases.length; i++) {
+                removeClass(phases[i], 'active');
+            }
+            currentPhase = phase;
+
+            document.body.setAttribute('data-phase', phase);
+
+            if (phase === PHASE_PROMO) {
+                if (pendingReload && tryReloadIfPending(true)) return;
+                addClass(document.getElementById('phasePromo'), 'active');
+                enterPromoPhase();
+            } else if (phase === PHASE_MENU) {
+                enterMenuPhase();
+            }
+        }
+
+        function enterPromoPhase() {
+            promoSlideIndex = 0;
+            lastSingleId = null;
+
+            renderPromoSlide(promoSlideIndex);
+
+            promoRotationId = setInterval(function () {
+                promoSlideIndex++;
+                if (promoSlideIndex >= PROMO_TOTAL_SLIDES) {
+                    switchToPhase(PHASE_MENU);
+                    return;
+                }
+                renderPromoSlide(promoSlideIndex);
+            }, PROMO_SLIDE_DURATION);
+        }
+
+        function renderPromoSlide(index) {
+            var container = document.getElementById('randomContainer');
+            var phasePromo = document.getElementById('phasePromo');
+            var mode = PROMO_SEQUENCE[index];
+
+            if (!dataLoaded) {
+                if (container.querySelector('.random-loading')) return;
+                container.innerHTML = '<p class="random-loading">Завантаження...</p>';
+                return;
+            }
+            if (dataError) {
+                container.innerHTML = '<p class="random-loading">Помилка завантаження</p>';
+                return;
+            }
+            if (allItems.length === 0 && bestItems.length === 0) {
+                container.innerHTML = '<p class="random-loading">Немає товарів</p>';
+                return;
+            }
+
+            var items = preparedSlides[index];
+            delete preparedSlides[index];
+            if (!items) {
+                items = pickForMode(mode);
+                for (var i = 0; i < items.length; i++) {
+                    preloadImage(items[i]);
+                }
+            }
+
+            var html = '';
+            if (items.length) {
+                if (mode === 'single' || mode === 'singleBest') {
+                    html = renderSingle(items[0]);
+                } else if (mode === 'double' || mode === 'pair' || mode === 'doubleRandom') {
+                    html = renderDouble(items);
+                } else if (mode === 'grid') {
+                    html = renderGrid(items);
+                } else if (mode === 'mega') {
+                    html = renderMega(items[0]);
+                }
+            }
+
+            container.innerHTML = html;
+
+            if (mode === 'mega') {
+                addClass(phasePromo, 'mega-mode');
+            } else {
+                removeClass(phasePromo, 'mega-mode');
+            }
+            if (index + 1 >= PROMO_TOTAL_SLIDES) {
+                preloadMenuImages();
+            } else {
+                prepareSlide(index + 1);
+            }
+        }
+
+        function renderSingle(item) {
+            var pp = priceParts(item.price);
+            var oldPrice = item.oldPrice ? Math.round(Number(item.oldPrice)) : '';
+            var imgSrc = imgFor(item);
+            return '' +
+                '<div class="mode-single">' +
+                    '<div class="img-wrap">' +
+                        (item.badge ? '<div class="badge">' + item.badge + '</div>' : '') +
+                        (item.bestPrice ? '<img src="./image_site/photo.png" alt="Найспрайс" class="best-price-icon" onerror="this.style.display=\'none\';">' : '') +
+                        '<img src="' + imgSrc + '" alt="' + item.name + '" class="main-img" onerror="this.onerror=null; this.src=\'' + PLACEHOLDER + '\';">' +
+                    '</div>' +
+                    '<div class="info">' +
+                        (item.manufacturer ? '<div class="manufacturer">' + item.manufacturer + '</div>' : '') +
+                        '<h1 class="name">' + item.name + '</h1>' +
+                        '<div class="prices">' +
+                            (oldPrice ? '<div class="old-price">' + oldPrice + ' &#8372;</div>' : '') +
+                            '<div class="new-price">' +
+                                '<span class="price-int">' + pp.intPart + '</span>' +
+                                '<span class="price-cents-wrap">' +
+                                    '<span class="price-cents">' + pp.cents + '</span>' +
+                                    '<span class="price-unit">грн/шт</span>' +
+                                '</span>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+        }
+
+        function renderDouble(items) {
+            var html = '<div class="mode-double">';
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                var pp = priceParts(item.price);
+                var oldPrice = item.oldPrice ? Math.round(Number(item.oldPrice)) : '';
+                var imgSrc = imgFor(item);
+                html += '' +
+                    '<div class="double-card">' +
+                        '<div class="img-wrap">' +
+                            (item.badge ? '<div class="badge">' + item.badge + '</div>' : '') +
+                            (item.bestPrice ? '<img src="./image_site/photo.png" alt="Найспрайс" class="best-price-icon" onerror="this.style.display=\'none\';">' : '') +
+                            '<img src="' + imgSrc + '" alt="' + item.name + '" class="main-img" onerror="this.onerror=null; this.src=\'' + PLACEHOLDER + '\';">' +
+                        '</div>' +
+                        '<div class="info">' +
+                            (item.manufacturer ? '<div class="manufacturer">' + item.manufacturer + '</div>' : '') +
+                            '<div class="name">' + item.name + '</div>' +
+                            '<div class="prices">' +
+                                (oldPrice ? '<div class="old-price">' + oldPrice + ' &#8372;</div>' : '') +
+                                '<div class="new-price">' +
+                                    '<span class="price-int">' + pp.intPart + '</span>' +
+                                    '<span class="price-cents-wrap">' +
+                                        '<span class="price-cents">' + pp.cents + '</span>' +
+                                        '<span class="price-unit">грн/шт</span>' +
+                                    '</span>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>';
+            }
+            html += '</div>';
+            return html;
+        }
+
+        function renderGrid(items) {
+            var html = '<div class="mode-grid">';
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                var pp = priceParts(item.price);
+                var oldPrice = item.oldPrice ? Math.round(Number(item.oldPrice)) : '';
+                var imgSrc = imgFor(item);
+                html += '' +
+                    '<div class="grid-card">' +
+                        '<div class="img-wrap">' +
+                            (item.badge ? '<div class="badge">' + item.badge + '</div>' : '') +
+                            (item.bestPrice ? '<img src="./image_site/photo.png" alt="Найспрайс" class="best-price-icon" onerror="this.style.display=\'none\';">' : '') +
+                            '<img src="' + imgSrc + '" alt="' + item.name + '" class="main-img" onerror="this.onerror=null; this.src=\'' + PLACEHOLDER + '\';">' +
+                        '</div>' +
+                        '<div class="info">' +
+                            (item.manufacturer ? '<div class="manufacturer">' + item.manufacturer + '</div>' : '') +
+                            '<div class="name">' + item.name + '</div>' +
+                            '<div class="prices">' +
+                                (oldPrice ? '<div class="old-price">' + oldPrice + ' &#8372;</div>' : '') +
+                                '<div class="new-price">' +
+                                    '<span class="price-int">' + pp.intPart + '</span>' +
+                                    '<span class="price-cents-wrap">' +
+                                        '<span class="price-cents">' + pp.cents + '</span>' +
+                                        '<span class="price-unit">грн/шт</span>' +
+                                    '</span>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>';
+            }
+            html += '</div>';
+            return html;
+        }
+
+        function renderMega(item) {
+            if (!item) return '<p class="random-loading">Немає товарів</p>';
+
+            var pp = priceParts(item.price);
+            var oldPriceNum = item.oldPrice ? Number(item.oldPrice) : 0;
+            var newPriceNum = Number(item.price || 0);
+            var imgSrc = imgFor(item);
+
+            var discountPercent = 0;
+            if (item.discount !== null && item.discount !== undefined && item.discount !== '') {
+                var d = Math.abs(Number(item.discount));
+                if (!isNaN(d) && d > 0 && d <= 100) discountPercent = Math.round(d);
+            }
+            if (discountPercent === 0 && oldPriceNum > newPriceNum && newPriceNum > 0) {
+                discountPercent = Math.round((1 - newPriceNum / oldPriceNum) * 100);
+            }
+
+            var hasOldPrice = oldPriceNum > newPriceNum && oldPriceNum > 0;
+            var oldPriceHtml = hasOldPrice
+                ? '<div class="mega-old-price">' + Math.round(oldPriceNum) + ' &#8372;</div>'
+                : '';
+            var discountHtml = discountPercent > 0
+                ? '<div class="mega-discount-badge">&minus;' + discountPercent + '%<span class="label">ЗНИЖКА</span></div>'
+                : '';
+            var manufacturerHtml = item.manufacturer
+                ? '<div class="mega-manufacturer">' + item.manufacturer + '</div>'
+                : '';
+
+            return '' +
+                '<div class="mega-slide">' +
+                    '<div class="mega-left">' +
+                        '<div class="mega-product-area">' +
+                            '<div class="mega-product-wrap">' +
+                                '<div class="mega-product-square">' +
+                                    '<img src="' + imgSrc + '" alt="' + item.name + '" class="mega-product-img" onerror="this.onerror=null; this.src=\'' + PLACEHOLDER + '\';">' +
+                                '</div>' +
+                            '</div>' +
+                            discountHtml +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="mega-right">' +
+                        '<div class="mega-top">' +
+                            '<div class="mega-title">МЕГА ЦІНА</div>' +
+                            manufacturerHtml +
+                            '<div class="mega-name">' + item.name + '</div>' +
+                        '</div>' +
+                        '<div class="mega-bottom">' +
+                            oldPriceHtml +
+                            '<div class="mega-new-price">' +
+                                '<span class="mega-price-int">' + pp.intPart + '</span>' +
+                                '<span class="mega-price-cents-wrap">' +
+                                    '<span class="mega-price-cents">' + pp.cents + '</span>' +
+                                    '<span class="mega-price-unit">грн/шт</span>' +
+                                '</span>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+        }
+
+        function enterMenuPhase() {
+            var phaseMenu = document.getElementById('phaseMenu');
+            var grid = document.getElementById('menuGrid');
+
+            removeClass(phaseMenu, 'active');
+            grid.innerHTML = '';
+
+            if (coffeeItems.length === 0) {
+                grid.innerHTML = '<div style="text-align: center; color: #fff; padding: 40px; font-size: 1.4rem;">У кав\'ярні поки що немає позицій</div>';
+                addClass(phaseMenu, 'active');
+                menuExitTimeout = setTimeout(function () { switchToPhase(PHASE_PROMO); }, MENU_DURATION);
+                return;
+            }
+
+            var html = '';
+            for (var i = 0; i < coffeeItems.length; i++) {
+                var item = coffeeItems[i];
+                var priceInt = Math.floor(item.price);
+                var priceStr = item.price % 1 === 0 ? priceInt : item.price;
+                var imgSrc = imgFor(item);
+
+                html += '' +
+                    '<div class="menu-card">' +
+                        '<div class="card-img-wrapper">' +
+                            '<img src="' + imgSrc + '" alt="' + item.name + '" class="card-img" onerror="this.onerror=null; this.src=\'' + PLACEHOLDER + '\';">' +
+                            '<div class="card-price">' + priceStr + ' &#8372;</div>' +
+                        '</div>' +
+                        '<div class="card-info">' +
+                            '<div class="card-title">' + item.name + '</div>' +
+                        '</div>' +
+                    '</div>';
+            }
+            grid.innerHTML = html;
+
+            var cards = queryAll('.menu-card', grid);
+            var total = cards.length;
+            var remainder = total % 3;
+            if (remainder === 1 && total > 1) {
+                addClass(cards[total - 1], 'center-single');
+            } else if (remainder === 2 && total >= 2) {
+                addClass(cards[total - 2], 'center-pair-left');
+                addClass(cards[total - 1], 'center-pair-right');
+            }
+
+            addClass(phaseMenu, 'active');
+            menuExitTimeout = setTimeout(function () { switchToPhase(PHASE_PROMO); }, MENU_DURATION);
+        }
+
+        function isFullscreen() {
+            return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+        }
+
+        function toggleFullscreen() {
+            var el = document.documentElement;
+            if (!isFullscreen()) {
+                var req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+                if (req) {
+                    try {
+                        var res = req.call(el);
+                        var hint = document.getElementById('fullscreenHint');
+                        if (res && typeof res.then === 'function') {
+                            res.then(function () { if (hint) addClass(hint, 'hidden'); })['catch'](function () {});
+                        } else if (hint) {
+                            addClass(hint, 'hidden');
+                        }
+                    } catch (e) {}
+                }
+            }
+        }
+
+        if (isDesktop()) {
+            addOnce(document, 'click', function (e) {
+                if (isFullscreen()) return;
+                toggleFullscreen();
+            });
+        }
+
+        var fsEvents = ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'];
+        for (var fi = 0; fi < fsEvents.length; fi++) {
+            document.addEventListener(fsEvents[fi], function () {
+                var hint = document.getElementById('fullscreenHint');
+                if (hint && !isFullscreen()) removeClass(hint, 'hidden');
+            }, false);
+        }
+
+        /* ============================================================
+           ІНДИКАТОР СТАНУ ІНТЕРНЕТУ
+           ============================================================ */
+        (function initNetStatus() {
+            var el = document.getElementById('netStatus');
+            var fails = 0;
+
+            function setStatus(ok) {
+                if (!el) return;
+                toggleClass(el, 'online', ok);
+                toggleClass(el, 'offline', !ok);
+                el.textContent = ok
+                    ? "v0.1.27 Інтернет з'єднання стабільне"
+                    : "v0.1.27 Інтернет з'єднання не стабільне";
+            }
+
+            function check() {
+                if (navigator.onLine === false) {
+                    fails = 2;
+                    setStatus(false);
+                    return;
+                }
+                xhrRequest(noCache('./data/promotions.json'), { method: 'HEAD', timeout: 5000 }, function (err) {
+                    if (err) {
+                        fails++;
+                        if (fails >= 2) setStatus(false);
+                    } else {
+                        fails = 0;
+                        setStatus(true);
+                    }
+                });
+            }
+
+            window.addEventListener('online', check, false);
+            window.addEventListener('offline', function () { fails = 2; setStatus(false); }, false);
+            check();
+            setInterval(check, 10000);
+        })();
+
+        /* ============================================================
+           СТАРТ
+           ============================================================ */
+        var promoDatesEl = document.getElementById('promoDates');
+        if (promoDatesEl) {
+            promoDatesEl.textContent = 'Акційна пропозиція діє ' + formatDates();
+        }
+
+        if (isFullscreen()) {
+            var h = document.getElementById('fullscreenHint');
+            if (h) addClass(h, 'hidden');
+        }
+
+        tickClock();
+        initSilence();
+        initAutoUpdate();
+        switchToPhase(PHASE_PROMO);
+
+        xhrRequest(noCache('./data/promotions.json'), { method: 'GET', timeout: 15000 }, function (err, xhr) {
+            if (MY_GEN !== window.__gen) return;
+            if (err || !xhr) {
+                dataLoaded = true;
+                dataError = true;
+                if (currentPhase === PHASE_PROMO) renderPromoSlide(promoSlideIndex);
+                return;
+            }
+            try {
+                var data = JSON.parse(xhr.responseText);
+                var items = data.items || [];
+                var raw = [];
+                var i;
+
+                for (i = 0; i < items.length; i++) {
+                    var it = items[i];
+                    if (it.visible === false) continue;
+                    if (it.outOfStock === true) continue;
+                    if (isChampagneFraGuli(it)) continue;
+                    raw.push(it);
+                }
+
+                coffeeItems = [];
+                allItems = [];
+                bestItems = [];
+
+                for (i = 0; i < raw.length; i++) {
+                    var catRaw = raw[i].category || '';
+                    var catLow = catRaw.toLowerCase();
+                    if (strContains(catRaw, "кав'ярня")) {
+                        if (coffeeItems.length < 9) coffeeItems.push(raw[i]);
+                    }
+                    if (!strContains(catLow, 'ярня')) {
+                        allItems.push(raw[i]);
+                        if (raw[i].bestPrice === true) {
+                            bestItems.push(raw[i]);
+                        }
+                    }
+                }
+
+                dataLoaded = true;
+                if (currentPhase === PHASE_PROMO) {
+                    renderPromoSlide(promoSlideIndex);
+                }
+            } catch (e) {
+                dataLoaded = true;
+                dataError = true;
+                if (currentPhase === PHASE_PROMO) renderPromoSlide(promoSlideIndex);
+            }
+        });
+    })();
+    </script>
+</body>
+</html>
