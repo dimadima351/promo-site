@@ -116,7 +116,6 @@
             display: flex;
             flex-direction: column;
         }
-        .phase-video { background: #000; }
         .phase-promo { background: #fff; cursor: pointer; }
         .phase-menu  {
             background: linear-gradient(rgba(18, 12, 8, 0.85), rgba(18, 12, 8, 0.85)),
@@ -212,37 +211,10 @@
             align-items: center;
             justify-content: center;
         }
-        .random-container.fade-in { animation: fadeInCard 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
-        @keyframes fadeInCard {
-            0% { opacity: 0; transform: translateY(40px) scale(0.96); filter: blur(8px); }
-            60% { opacity: 1; filter: blur(0); }
-            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-        }
+
         .random-loading { text-align: center; color: #888; font-size: 2.5vh; }
         .random-loading { text-align: center; color: #888; font-size: clamp(14px, 2.5vh, 20px); }
-
-        @keyframes priceBounce {
-            0%   { transform: scale(1); }
-            30%  { transform: scale(1.18); }
-            50%  { transform: scale(1.10); }
-            70%  { transform: scale(1.15); }
-            100% { transform: scale(1); }
-        }
-        @keyframes priceBounceSmall {
-            0%   { transform: scale(1); }
-            30%  { transform: scale(1.12); }
-            50%  { transform: scale(1.06); }
-            70%  { transform: scale(1.10); }
-            100% { transform: scale(1); }
-        }
-        .new-price.bounce-animate {
-            animation: priceBounce 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-            transform-origin: left bottom;
-        }
-        .grid-card .new-price.bounce-animate {
-            animation: priceBounceSmall 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-            transform-origin: left bottom;
-        }
+        .grid-card
 
         /* ============================================================
            SINGLE
@@ -300,15 +272,10 @@
             z-index: 10;
             box-shadow: 0 10px 30px rgba(255, 11, 11, 0.5), inset 0 -5px 12px rgba(0, 0, 0, 0.15);
             letter-spacing: -1px;
-            animation: badgePop 0.5s ease-out 0.3s backwards,
-                       badgePulse 2.4s ease-in-out 0.8s infinite;
+            animation: badgePulse 2.4s ease-in-out infinite;
             will-change: transform;
         }
-        @keyframes badgePop {
-            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
-            70% { transform: scale(1.15) rotate(10deg); opacity: 1; }
-            100% { transform: scale(1) rotate(0); opacity: 1; }
-        }
+
         @keyframes badgePulse {
             0% { transform: scale(1); }
             50% { transform: scale(1.12); }
@@ -324,13 +291,8 @@
             object-fit: contain;
             z-index: 5;
             filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.2));
-            animation: bestSpin 0.7s ease-out 0.5s backwards;
         }
-        @keyframes bestSpin {
-            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
-            70% { transform: scale(1.1) rotate(10deg); opacity: 1; }
-            100% { transform: scale(1) rotate(0); opacity: 1; }
-        }
+
 
         .mode-single .info { display: flex; flex-direction: column; gap: 0.8vh; min-width: 0; overflow: visible; }
         .mode-single .info { display: flex; flex-direction: column; gap: clamp(4px, 0.8vh, 12px); min-width: 0; overflow: visible; }
@@ -440,7 +402,7 @@
         .double-card .new-price .price-cents { font-size: clamp(44px, 9.5vh, 104px); font-weight: 600; line-height: 1; }
         .double-card .new-price .price-unit { font-size: 2.1vh; font-weight: 400; color: #999; margin-top: 3px; }
         .double-card .new-price .price-unit { font-size: clamp(13px, 2.1vh, 24px); font-weight: 400; color: #999; margin-top: 3px; }
-        .double-card .new-price.bounce-animate { animation: priceBounce 1.2s cubic-bezier(0.34, 1.56, 0.64, 1); transform-origin: left bottom; }
+        .double-card
 
         /* ============================================================
            GRID
@@ -525,13 +487,9 @@
                 radial-gradient(ellipse at 25% 20%, rgba(255, 255, 255, 0.32), transparent 55%),
                 radial-gradient(ellipse at 80% 85%, rgba(255, 210, 0, 0.35), transparent 60%),
                 linear-gradient(135deg, #FFC91A 0%, #FFA800 55%, #E68400 100%);
-            animation: megaSlideIn 0.6s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: opacity, transform;
         }
-        @keyframes megaSlideIn {
-            0%   { opacity: 0; transform: scale(1.06); }
-            100% { opacity: 1; transform: scale(1); }
-        }
+
         .mega-slide::before {
             content: '';
             position: absolute;
@@ -564,7 +522,7 @@
             width: 100%;
             height: 100%;
             position: relative;
-            animation: megaRock 7s ease-in-out 0.9s infinite;
+            animation: megaRock 7s ease-in-out infinite;
             transform-origin: center 80%;
             will-change: transform;
         }
@@ -587,18 +545,14 @@
                 0 20px 60px rgba(120, 60, 0, 0.4),
                 0 8px 25px rgba(0, 0, 0, 0.25),
                 inset 0 0 0 3px rgba(255, 220, 100, 0.55);
-            animation: megaProductIn 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
             will-change: transform, opacity;
         }
-        @keyframes megaProductIn {
-            0%   { opacity: 0; transform: scale(0.7) rotate(-8deg); }
-            100% { opacity: 1; transform: scale(1) rotate(0deg); }
-        }
+
         .mega-product-img {
             width: 100%;
             height: 100%;
             object-fit: contain;
-            animation: megaBreath 5s ease-in-out 0.8s infinite;
+            animation: megaBreath 5s ease-in-out infinite;
             will-change: transform;
         }
         @keyframes megaBreath {
@@ -628,15 +582,10 @@
                 0 5px 14px rgba(0, 0, 0, 0.35),
                 inset 0 -3px 8px rgba(0, 0, 0, 0.25),
                 inset 0 2px 4px rgba(255, 255, 255, 0.2);
-            animation: megaDiscountIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s both,
-                       megaDiscountBounce 3s ease-in-out 2.2s infinite;
+            animation: megaDiscountBounce 3s ease-in-out infinite;
             will-change: transform, opacity;
         }
-        @keyframes megaDiscountIn {
-            0%   { opacity: 0; transform: scale(0.3) rotate(-15deg); }
-            60%  { opacity: 1; transform: scale(1.18) rotate(4deg); }
-            100% { opacity: 1; transform: scale(1) rotate(0deg); }
-        }
+
         @keyframes megaDiscountBounce {
             0%, 100% { transform: scale(1) rotate(0deg); }
             50%      { transform: scale(1.07) rotate(-2deg); }
@@ -682,13 +631,9 @@
                 0 8px 26px rgba(100, 40, 0, 0.8),
                 0 3px 8px rgba(0, 0, 0, 0.55),
                 0 0 80px rgba(255, 240, 180, 0.55);
-            animation: megaTitleIn 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s both;
             will-change: transform, opacity, letter-spacing;
         }
-        @keyframes megaTitleIn {
-            0%   { opacity: 0; transform: scale(0.4) translateY(30px); letter-spacing: 0.35em; }
-            100% { opacity: 1; transform: scale(1) translateY(0);     letter-spacing: 0.01em; }
-        }
+
         .mega-manufacturer {
             font-size: 1.9vh;
             font-size: clamp(13px, 1.9vh, 22px);
@@ -702,7 +647,6 @@
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            animation: megaFadeUp 0.6s ease-out 0.35s both;
         }
         .mega-name {
             font-size: 8.5vh;
@@ -719,7 +663,6 @@
             -webkit-box-orient: vertical;
             overflow: hidden;
             text-overflow: ellipsis;
-            animation: megaFadeUp 0.7s ease-out 0.55s both;
         }
 
         .mega-bottom {
@@ -746,7 +689,6 @@
             line-height: 1;
             white-space: nowrap;
             text-shadow: 0 1px 2px rgba(255, 255, 255, 0.4);
-            animation: megaFadeUp 0.5s ease-out 0.35s both;
         }
         .mega-new-price {
             display: flex;
@@ -756,27 +698,10 @@
             line-height: 0.85;
             color: #FF0A00;
             white-space: nowrap;
-            animation:
-                megaPriceIn 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.45s both,
-                megaPriceJump 10s ease-in-out 1.5s infinite;
             will-change: transform, opacity;
             transform-origin: left center;
         }
-        @keyframes megaPriceIn {
-            0%   { opacity: 0; transform: scale(0.4) translateY(30px); }
-            100% { opacity: 1; transform: scale(1) translateY(0); }
-        }
-        @keyframes megaPriceJump {
-            0%, 8%    { transform: scale(1) rotate(0deg); }
-            9%        { transform: scale(1.14) rotate(-1deg); }
-            11%       { transform: scale(1.04) rotate(0.5deg); }
-            13%       { transform: scale(1.1) rotate(-0.5deg); }
-            15%, 48%  { transform: scale(1) rotate(0deg); }
-            49%       { transform: scale(1.14) rotate(-1deg); }
-            51%       { transform: scale(1.04) rotate(0.5deg); }
-            53%       { transform: scale(1.1) rotate(-0.5deg); }
-            55%, 100% { transform: scale(1) rotate(0deg); }
-        }
+
         /* ТОНКА біла обводка на великих цифрах акційної ціни */
         .mega-price-int {
             font-size: clamp(120px, min(18vw, 38vh), 800px);
@@ -836,10 +761,6 @@
                 -1px  0 0 #fff,  1px 0 0 #fff;
         }
 
-        @keyframes megaFadeUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
 
         .fullscreen-hint {
             position: fixed;
@@ -868,49 +789,6 @@
         }
         .fullscreen-hint.hidden { opacity: 0; }
         .fullscreen-hint svg { width: 14px; height: 14px; }
-
-        /* ============================================================
-           ФАЗА 2: ВІДЕО КАВА
-           ============================================================ */
-        .phase-video video {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-        #phaseVideo::after {
-            content: '';
-            position: absolute;
-            top: 0; right: 0; bottom: 0; left: 0;
-            inset: 0;
-            background: linear-gradient(to top, rgba(0,0,0,0.5), transparent 40%);
-            pointer-events: none;
-        }
-        .skip-btn {
-            position: absolute;
-            bottom: 4vh;
-            right: 3vw;
-            z-index: 2;
-            background: rgba(0, 0, 0, 0.55);
-            color: #f5ebe0;
-            border: 1.5px solid rgba(212, 175, 55, 0.6);
-            padding: 1.1vh 2.2vh;
-            border-radius: 40px;
-            font-family: inherit;
-            font-size: 1.6vh;
-            font-size: clamp(0.85rem, 1.6vh, 1.05rem);
-            font-weight: 600;
-            letter-spacing: 0.08em;
-            cursor: pointer;
-            backdrop-filter: blur(6px);
-            transition: background 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
-        }
-        .skip-btn:hover {
-            background: rgba(212, 175, 55, 0.3);
-            border-color: #d4af37;
-            transform: translateX(4px);
-        }
-
         /* ============================================================
            ФАЗА 3: КАВ'ЯРНЯ-МЕНЮ (БЕЗ АНІМАЦІЙ)
            ============================================================ */
@@ -1042,14 +920,10 @@
             flex-direction: column;
             color: #fff;
             font-family: 'Montserrat', sans-serif;
-            animation: silenceFadeIn 0.9s ease;
             text-align: center;
         }
         .silence-overlay.active { display: flex; }
-        @keyframes silenceFadeIn {
-            from { opacity: 0; }
-            to   { opacity: 1; }
-        }
+
 
         .silence-inner {
             padding: 4vh 4vw;
@@ -1208,12 +1082,8 @@
         }
         .update-banner.active {
             display: block;
-            animation: updateBannerIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        @keyframes updateBannerIn {
-            0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
-            100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-        }
+
 
         /* ============================================================
            АДАПТИВНІСТЬ
@@ -1310,8 +1180,6 @@
             .menu-card { min-height: 230px; }
             .card-price { font-size: 1.4rem; padding: 7px 14px; }
             .card-title { font-size: 1rem; }
-
-            .skip-btn { bottom: 20px; right: 20px; padding: 10px 18px; font-size: 0.9rem; }
 
             .silence-badge { font-size: 90px; }
             .silence-title { font-size: 20px; letter-spacing: 0.12em; }
@@ -1415,12 +1283,6 @@
         </div>
     </div>
 
-    <!-- ФАЗА 2: ВІДЕО КАВА -->
-    <div class="phase phase-video" id="phaseVideo">
-        <video id="introVideoEl" src="./image_site/_000.mp4" autoplay muted playsinline webkit-playsinline preload="auto"></video>
-        <button class="skip-btn" id="skipVideoBtn">Пропустити →</button>
-    </div>
-
     <!-- ФАЗА 3: КАВ'ЯРНЯ-МЕНЮ -->
     <div class="phase phase-menu" id="phaseMenu">
         <img src="./image_site/0.png" alt="Логотип" class="header-logo" onerror="this.style.display='none';">
@@ -1428,11 +1290,6 @@
         <main class="main-container">
             <div class="menu-grid" id="menuGrid"></div>
         </main>
-    </div>
-
-    <!-- ФАЗА 4: ВІДЕО site.mp4 -->
-    <div class="phase phase-video" id="phaseVideo2">
-        <video id="siteVideoEl" src="./image_site/site.mp4" autoplay muted playsinline webkit-playsinline preload="auto"></video>
     </div>
 
     <!-- ОВЕРЛЕЙ: ХВИЛИНА МОВЧАННЯ -->
@@ -1586,9 +1443,7 @@
         var KYIV_TZ = 'Europe/Kyiv';
 
         var PHASE_PROMO  = 'promo';
-        var PHASE_VIDEO  = 'video';
         var PHASE_MENU   = 'menu';
-        var PHASE_VIDEO2 = 'video2';
 
         var PROMO_SEQUENCE = [
             'single', 'double', 'grid', 'pair', 'singleBest',
@@ -1608,10 +1463,6 @@
         var UPDATE_BANNER_MS      = 60000;
         var UPDATE_MAX_WAIT_MS    = 300000;
         var UPDATE_FLAG_KEY       = 'randomnew_updated_at';
-        var UPDATE_SOUND_MS       = 10000;
-
-        var UPDATE_AUDIO_SRC = './автоматично.mp3';
-        var COFFEE_AUDIO_SRC = './каваозвучка.mp3';
 
         var currentPhase = null;
         var promoSlideIndex = 0;
@@ -1626,18 +1477,12 @@
         var lastSingleId = null;
 
         var promoRotationId       = null;
-        var videoFallbackTimeout  = null;
-        var video2FallbackTimeout = null;
         var menuExitTimeout       = null;
-        var bounceTimer1          = null;
-        var bounceTimer2          = null;
 
         var updateBaseline = null;
         var pendingReload  = false;
         var pendingSince   = 0;
         var swapping       = false;
-
-        var coffeeAudio = null;
 
         var imgUrlMap = {};
         var preparedSlides = {};
@@ -1811,43 +1656,6 @@
         }
 
         /* ============================================================
-           ОЗВУЧКА КАВИ — 2 РАЗИ НА ГОДИНУ (00-29 та 30-59)
-           ============================================================ */
-        function coffeeSlotKey() {
-            var k = getKyivParts();
-            return k.year + '-' + k.month + '-' + k.day + '-' + k.hour + '-' + (k.minute >= 30 ? 1 : 0);
-        }
-
-        function stopCoffeeAudio() {
-            if (coffeeAudio) {
-                try { coffeeAudio.pause(); coffeeAudio.currentTime = 0; } catch (e) {}
-            }
-        }
-
-        function startCoffeeAudio() {
-            var so = document.getElementById('silenceOverlay');
-            if (so && hasClass(so, 'active')) return;
-
-            var key = coffeeSlotKey();
-            if (window.__coffeeSlotKey === key) return;
-            window.__coffeeSlotKey = key;
-
-            try {
-                if (window.__coffeeAudio && window.__coffeeAudio !== coffeeAudio) {
-                    try { window.__coffeeAudio.pause(); } catch (e) {}
-                }
-                if (!coffeeAudio) {
-                    coffeeAudio = new Audio(encodeURI(COFFEE_AUDIO_SRC));
-                    coffeeAudio.preload = 'auto';
-                    coffeeAudio.loop = false;
-                    window.__coffeeAudio = coffeeAudio;
-                }
-                coffeeAudio.currentTime = 0;
-                safePlay(coffeeAudio);
-            } catch (e) {}
-        }
-
-        /* ============================================================
            ХВИЛИНА МОВЧАННЯ
            ============================================================ */
         function msUntilNextSilenceStart() {
@@ -1880,9 +1688,6 @@
         function showSilence(durationMs) {
             var overlay = document.getElementById('silenceOverlay');
             if (!overlay) return;
-
-            stopCoffeeAudio();
-            try { if (window.__updateAudio) window.__updateAudio.pause(); } catch (e) {}
 
             var secondsEl = document.getElementById('silenceSeconds');
             var barEl = document.getElementById('silenceBar');
@@ -2296,104 +2101,6 @@
             });
         }
 
-        function playUpdateSound(durationMs) {
-            try {
-                var AC = window.AudioContext || window.webkitAudioContext;
-                if (!AC) return;
-                var ctx = new AC();
-
-                if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
-                    try { ctx.resume(); } catch (e) {}
-                    var retry = function () { try { ctx.resume(); } catch (e) {} };
-                    addOnce(document, 'click', retry);
-                    addOnce(document, 'touchstart', retry);
-                }
-
-                var dur = Math.max(1, durationMs / 1000);
-                var t0 = ctx.currentTime + 0.05;
-
-                var master = ctx.createGain();
-                master.gain.setValueAtTime(0.0001, t0);
-                master.gain.linearRampToValueAtTime(0.35, t0 + 0.2);
-                master.gain.setValueAtTime(0.35, t0 + Math.max(0.3, dur - 1.2));
-                master.gain.linearRampToValueAtTime(0.0001, t0 + dur);
-                master.connect(ctx.destination);
-
-                var C5 = 523.25, D5 = 587.33, E5 = 659.25, G5 = 783.99,
-                    A5 = 880.00, C6 = 1046.50, G4 = 392.00, E4 = 329.63;
-                var melody = [
-                    C5, E5, G5, C6, G5, E5, G5, C6,
-                    A5, G5, E5, D5, E5, G5, C6, C6,
-                    D5, G5, A5, C6, A5, G5, E5, G4,
-                    E4, G4, C5, E5, G5, E5, C5, C5
-                ];
-                var step = 0.25;
-
-                var t = t0;
-                var i = 0;
-                while (t < t0 + dur) {
-                    var f = melody[i % melody.length];
-
-                    var osc = ctx.createOscillator();
-                    var g = ctx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(f, t);
-                    g.gain.setValueAtTime(0.0001, t);
-                    g.gain.linearRampToValueAtTime(0.9, t + 0.02);
-                    g.gain.exponentialRampToValueAtTime(0.0001, t + step * 0.95);
-                    osc.connect(g);
-                    g.connect(master);
-                    osc.start(t);
-                    osc.stop(t + step);
-
-                    if (i % 4 === 0) {
-                        var bo = ctx.createOscillator();
-                        var bg = ctx.createGain();
-                        bo.type = 'sine';
-                        bo.frequency.setValueAtTime(f / 2, t);
-                        bg.gain.setValueAtTime(0.0001, t);
-                        bg.gain.linearRampToValueAtTime(0.7, t + 0.02);
-                        bg.gain.exponentialRampToValueAtTime(0.0001, t + step * 3.6);
-                        bo.connect(bg);
-                        bg.connect(master);
-                        bo.start(t);
-                        bo.stop(t + step * 4);
-                    }
-
-                    t += step;
-                    i++;
-                }
-
-                setTimeout(function () { try { ctx.close(); } catch (e) {} }, durationMs + 1500);
-            } catch (e) {}
-        }
-
-        function playUpdateAudioFile(fallbackMs) {
-            try {
-                if (window.__updateAudio) {
-                    try { window.__updateAudio.pause(); } catch (e) {}
-                }
-                var a = new Audio(encodeURI(UPDATE_AUDIO_SRC));
-                a.preload = 'auto';
-                a.loop = false;
-                window.__updateAudio = a;
-
-                a.addEventListener('error', function () {
-                    if (!isSilenceActive()) playUpdateSound(fallbackMs);
-                }, false);
-
-                safePlay(a, function () {
-                    var retry = function () {
-                        if (!isSilenceActive()) safePlay(a);
-                    };
-                    addOnce(document, 'click', retry);
-                    addOnce(document, 'touchstart', retry);
-                });
-            } catch (e) {
-                playUpdateSound(fallbackMs);
-            }
-        }
-
         function showUpdateBannerIfNeeded() {
             try {
                 var ts = parseInt(localStorage.getItem(UPDATE_FLAG_KEY) || '0', 10);
@@ -2404,11 +2111,6 @@
                 if (left > 0 && banner) {
                     addClass(banner, 'active');
                     setTimeout(function () { removeClass(banner, 'active'); }, left);
-
-                    var soundLeft = UPDATE_SOUND_MS - elapsed;
-                    if (soundLeft > 1000 && !isSilenceActive()) {
-                        playUpdateAudioFile(soundLeft);
-                    }
                 } else {
                     localStorage.removeItem(UPDATE_FLAG_KEY);
                 }
@@ -2425,38 +2127,16 @@
            ПЕРЕМИКАННЯ ФАЗ
            ============================================================ */
         function clearPhaseTimers() {
-            if (promoRotationId)       { clearInterval(promoRotationId); promoRotationId = null; }
-            if (videoFallbackTimeout)  { clearTimeout(videoFallbackTimeout); videoFallbackTimeout = null; }
-            if (video2FallbackTimeout) { clearTimeout(video2FallbackTimeout); video2FallbackTimeout = null; }
-            if (menuExitTimeout)       { clearTimeout(menuExitTimeout); menuExitTimeout = null; }
-            if (bounceTimer1)          { clearTimeout(bounceTimer1); bounceTimer1 = null; }
-            if (bounceTimer2)          { clearTimeout(bounceTimer2); bounceTimer2 = null; }
+            if (promoRotationId) { clearInterval(promoRotationId); promoRotationId = null; }
+            if (menuExitTimeout) { clearTimeout(menuExitTimeout); menuExitTimeout = null; }
         }
 
         function switchToPhase(phase) {
             if (currentPhase === phase) return;
 
-            var v;
-            if (currentPhase === PHASE_VIDEO) {
-                v = document.getElementById('introVideoEl');
-                if (v) { try { v.pause(); v.currentTime = 0; } catch (e) {} }
-            }
-            if (currentPhase === PHASE_VIDEO2) {
-                v = document.getElementById('siteVideoEl');
-                if (v) { try { v.pause(); v.currentTime = 0; } catch (e) {} }
-            }
-
             clearPhaseTimers();
 
-            if (phase === PHASE_VIDEO) {
-                startCoffeeAudio();
-            } else if (phase !== PHASE_MENU) {
-                stopCoffeeAudio();
-            }
-
-            if (phase === PHASE_VIDEO) {
-                preloadMenuImages();
-            } else if (phase === PHASE_VIDEO2) {
+            if (phase === PHASE_MENU) {
                 prepareSlide(0);
             }
 
@@ -2472,14 +2152,8 @@
                 if (pendingReload && tryReloadIfPending(true)) return;
                 addClass(document.getElementById('phasePromo'), 'active');
                 enterPromoPhase();
-            } else if (phase === PHASE_VIDEO) {
-                addClass(document.getElementById('phaseVideo'), 'active');
-                enterVideoPhase();
             } else if (phase === PHASE_MENU) {
                 enterMenuPhase();
-            } else if (phase === PHASE_VIDEO2) {
-                addClass(document.getElementById('phaseVideo2'), 'active');
-                enterVideo2Phase();
             }
         }
 
@@ -2492,7 +2166,7 @@
             promoRotationId = setInterval(function () {
                 promoSlideIndex++;
                 if (promoSlideIndex >= PROMO_TOTAL_SLIDES) {
-                    switchToPhase(PHASE_VIDEO);
+                    switchToPhase(PHASE_MENU);
                     return;
                 }
                 renderPromoSlide(promoSlideIndex);
@@ -2544,16 +2218,14 @@
 
             if (mode === 'mega') {
                 addClass(phasePromo, 'mega-mode');
-                removeClass(container, 'fade-in');
             } else {
                 removeClass(phasePromo, 'mega-mode');
-                removeClass(container, 'fade-in');
-                void container.offsetWidth;
-                addClass(container, 'fade-in');
             }
-
-            scheduleBounce();
-            prepareSlide(index + 1);
+            if (index + 1 >= PROMO_TOTAL_SLIDES) {
+                preloadMenuImages();
+            } else {
+                prepareSlide(index + 1);
+            }
         }
 
         function renderSingle(item) {
@@ -2712,43 +2384,6 @@
                 '</div>';
         }
 
-        function triggerPriceBounce() {
-            if (currentPhase !== PHASE_PROMO) return;
-            var els = queryAll('.new-price');
-            for (var i = 0; i < els.length; i++) {
-                removeClass(els[i], 'bounce-animate');
-                void els[i].offsetWidth;
-                addClass(els[i], 'bounce-animate');
-            }
-        }
-
-        function scheduleBounce() {
-            if (bounceTimer1) clearTimeout(bounceTimer1);
-            if (bounceTimer2) clearTimeout(bounceTimer2);
-            bounceTimer1 = setTimeout(triggerPriceBounce, 3000);
-            bounceTimer2 = setTimeout(triggerPriceBounce, 7000);
-        }
-
-        function enterVideoPhase() {
-            var video = document.getElementById('introVideoEl');
-            if (!video) { switchToPhase(PHASE_MENU); return; }
-
-            try { video.currentTime = 0; } catch (e) {}
-            video.muted = true;
-
-            var onEnded = function () {
-                video.removeEventListener('ended', onEnded, false);
-                if (currentPhase === PHASE_VIDEO) switchToPhase(PHASE_MENU);
-            };
-            video.addEventListener('ended', onEnded, false);
-
-            videoFallbackTimeout = setTimeout(function () {
-                if (currentPhase === PHASE_VIDEO) switchToPhase(PHASE_MENU);
-            }, 15000);
-
-            safePlay(video);
-        }
-
         function enterMenuPhase() {
             var phaseMenu = document.getElementById('phaseMenu');
             var grid = document.getElementById('menuGrid');
@@ -2759,7 +2394,7 @@
             if (coffeeItems.length === 0) {
                 grid.innerHTML = '<div style="text-align: center; color: #fff; padding: 40px; font-size: 1.4rem;">У кав\'ярні поки що немає позицій</div>';
                 addClass(phaseMenu, 'active');
-                menuExitTimeout = setTimeout(function () { switchToPhase(PHASE_VIDEO2); }, MENU_DURATION);
+                menuExitTimeout = setTimeout(function () { switchToPhase(PHASE_PROMO); }, MENU_DURATION);
                 return;
             }
 
@@ -2794,27 +2429,7 @@
             }
 
             addClass(phaseMenu, 'active');
-            menuExitTimeout = setTimeout(function () { switchToPhase(PHASE_VIDEO2); }, MENU_DURATION);
-        }
-
-        function enterVideo2Phase() {
-            var video = document.getElementById('siteVideoEl');
-            if (!video) { switchToPhase(PHASE_PROMO); return; }
-
-            try { video.currentTime = 0; } catch (e) {}
-            video.muted = true;
-
-            var onEnded = function () {
-                video.removeEventListener('ended', onEnded, false);
-                if (currentPhase === PHASE_VIDEO2) switchToPhase(PHASE_PROMO);
-            };
-            video.addEventListener('ended', onEnded, false);
-
-            video2FallbackTimeout = setTimeout(function () {
-                if (currentPhase === PHASE_VIDEO2) switchToPhase(PHASE_PROMO);
-            }, 20000);
-
-            safePlay(video);
+            menuExitTimeout = setTimeout(function () { switchToPhase(PHASE_PROMO); }, MENU_DURATION);
         }
 
         function isFullscreen() {
@@ -2842,7 +2457,6 @@
         if (isDesktop()) {
             addOnce(document, 'click', function (e) {
                 if (isFullscreen()) return;
-                if (e && e.target && e.target.id === 'skipVideoBtn') return;
                 toggleFullscreen();
             });
         }
@@ -2852,14 +2466,6 @@
             document.addEventListener(fsEvents[fi], function () {
                 var hint = document.getElementById('fullscreenHint');
                 if (hint && !isFullscreen()) removeClass(hint, 'hidden');
-            }, false);
-        }
-
-        var skipBtn = document.getElementById('skipVideoBtn');
-        if (skipBtn) {
-            skipBtn.addEventListener('click', function (e) {
-                if (e && e.stopPropagation) e.stopPropagation();
-                if (currentPhase === PHASE_VIDEO) switchToPhase(PHASE_MENU);
             }, false);
         }
 
